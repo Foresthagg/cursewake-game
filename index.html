@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Cursewake</title>
-<meta name="claude:search" content="Cursewake is a wave survival action game played in the browser. You steer a hooded mage across a moonlit moor while water, earth, fire, lightning, ice and arcane spells cast themselves at a growing swarm, and you pick one of three upgrades at each level. Any two maxed spells fuse into one combo, and bosses trap you in a ring of stones and drop artifacts and curses. Top-down, dark mossy look with bright spell effects. Also known as an auto-shooter, bullet heaven or horde survival roguelite.">
+<meta name="claude:search" content="Cursewake is a wave survival action game played in the browser. You steer a hooded mage across a moonlit moor while water, earth, fire, lightning, ice, arcane, wind, dark, light and plant spells cast themselves at a growing swarm, and you pick one of three upgrades at each level. At level 5 each spell evolves into one of two new forms that you choose. Certain pairs of evolved spells fuse into one combo, and bosses trap you in a ring of stones and drop artifacts and curses. Top-down, dark mossy look with bright spell effects. Also known as an auto-shooter, bullet heaven or horde survival roguelite.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Grenze+Gotisch:wght@700&display=swap">
 <style>
@@ -50,7 +50,7 @@ p{margin:0}
 .card span{font-size:16px;line-height:1.25}
 .card.curse{grid-column:1/-1;background:#3a1518f5;border-width:3px;border-color:#c4342f}.card.curse:hover{background:#54191d}
 .gain,.pay{display:block;font-style:normal}.gain{color:#a8e6a0}.pay{color:#ff9d91}
-.card.combo{background:#3a2f1df5;border-width:3px;border-color:#ffd76a}
+.mates{display:block;font-style:normal;font-weight:700;margin-top:4px;color:#ffd76a!important}.makes{display:block;margin-top:6px;padding:4px 9px;border-radius:7px;background:#ffd76a;color:#2a2008!important;line-height:1.2}.card.match{background:#3a2f1df5;border-width:3px;border-color:#ffd76a}.card.evolve{border-width:3px;border-color:var(--c)}.card.combo{background:#3a2f1df5;border-width:3px;border-color:#ffd76a}
 .book{display:grid;width:100%;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));text-align:left}
 .book div{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;font-size:16px;line-height:1.25;background:#16241ef2;border:2px solid transparent;border-radius:10px;padding:10px 12px}
 .book svg{width:44px;height:44px}.book b{display:block;font-size:18px;color:var(--c)}.book small{font-size:15px;color:var(--dim)}.book .has{border-color:#ffd76a}
@@ -71,16 +71,21 @@ dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:5px 10px;font-size:1
 .dmg i{display:block;height:14px;border-radius:7px;background:var(--c)}
 .dmg em{font-style:normal;text-align:right}
 #sum{font-size:20px}
+#start .box{width:min(1120px,100%)}#start .cards{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.slim{display:none}
 @media(max-width:640px){
  .book,.sheet{grid-template-columns:minmax(0,1fr)}#hud #kills{display:none}
  #level .cards,#shop .cards{grid-template-columns:1fr}
- #start .cards{grid-template-columns:1fr 1fr;gap:8px}
- #start .card{grid-template-columns:38px 1fr;padding:8px;column-gap:8px}
- #start .card svg{width:38px;height:38px}
+ #start .cards{grid-template-columns:1fr 1fr;gap:8px}#start .box{gap:10px;padding:12px}.wide{display:none}.slim{display:inline}
+ #start .card{grid-template-columns:28px 1fr;padding:6px 8px;column-gap:8px}
+ #start .card svg{width:28px;height:28px;grid-row:auto}#start .card span{grid-column:1/-1}
+ #start .row{gap:8px}#start .row button{padding:8px 10px;font-size:15px}
  #start .card b{font-size:18px}
  #start .card span{font-size:14px;line-height:1.2}
 }
 @media(max-height:520px){.box{gap:10px;padding-block:10px}h1{font-size:38px}}
+#maps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(640px,100%)}#maps button{padding:6px 4px;line-height:1.2;font-weight:800;font-size:18px}#maps small{display:block;font-size:13px;font-weight:500;color:var(--dim)}#maps button:disabled{cursor:default;color:var(--dim);background:#121d18;border-style:dashed}#maps [aria-checked=true]{background:var(--ink);border-color:var(--ink);color:#14211c}#maps [aria-checked=true] small{color:#3d4a44}#mapText{margin-top:-8px}
+@media(max-width:640px){#maps{gap:6px}#maps button{font-size:16px}#mapText{margin-top:-4px;font-size:15px;line-height:1.25}}
 </style>
 </head>
 <body>
@@ -100,10 +105,12 @@ dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:5px 10px;font-size:1
 
 <div id="start" class="screen"><div class="box">
   <h1>Cursewake</h1>
-  <p>Your spells cast themselves. Max out any two to fuse them into a combo. A big boss comes every five minutes, with a shop just before it.<br>Move with WASD or the arrow keys, or drag anywhere on the screen.</p>
+  <p>Your spells cast themselves. <span class="wide">Each evolves at level 5, and some can fuse at max level. A big boss comes every five minutes, with a shop just before it.<br>Move with WASD or the arrow keys, or drag anywhere on the screen.</span><span class="slim">Drag anywhere to move.</span></p>
+  <div id="maps" role="radiogroup" aria-label="Game mode"></div>
+  <p id="mapText"></p>
   <h2 style="font-size:30px">Choose your first spell</h2>
   <div class="cards" id="first"></div>
-  <div class="row"><button data-list="combos">All combos</button><button data-list="artifacts">All artifacts</button><button data-list="curses">All curses</button></div>
+  <div class="row"><button data-list="splits">Splits</button><button data-list="combos">Combos</button><button data-list="artifacts">Artifacts</button><button data-list="curses">Curses</button></div>
   <p id="best"></p>
 </div></div>
 
@@ -124,8 +131,8 @@ dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:5px 10px;font-size:1
 </div></div>
 
 <div id="paused" class="screen" hidden><div class="box">
-  <h2>Paused</h2>
-  <div class="row"><button class="go" id="resume">Resume</button><button data-list="combos">All combos</button><button data-list="artifacts">All artifacts</button><button data-list="curses">All curses</button><button id="quit">Quit to start</button></div>
+  <h2 id="pausedTitle">Paused</h2>
+  <div class="row"><button class="go" id="resume">Resume</button><button data-list="splits">All splits</button><button data-list="combos">All combos</button><button data-list="artifacts">All artifacts</button><button data-list="curses">All curses</button><button id="quit">Quit to start</button></div>
   <div class="sheet">
     <section><h3>Your stats</h3><dl id="stats"></dl></section>
     <section><h3>Your spells</h3><div class="have" id="mySpells"></div></section>
@@ -141,10 +148,10 @@ dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:5px 10px;font-size:1
 </div></div>
 
 <div id="over" class="screen" hidden><div class="box">
-  <h2>The swarm got you</h2>
+  <h2 id="overTitle"></h2>
   <p id="sum"></p>
   <div class="dmg" id="dmg"></div>
-  <button class="go" id="again">Play again</button>
+  <div class="row"><button class="go" id="again">Play again</button><button class="go" id="next" hidden></button></div>
 </div></div>
 
 <script>
@@ -154,42 +161,44 @@ const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- Spells: starting numbers, then what each level changes ---------- */
+/* ---------- Spells: starting numbers, then what levels 2 to 4 change. Level 5 is a split, see SPLITS ---------- */
 const SPELLS = {
   water: { name: 'Water', color: '#4db5ff', start: 'A wave rolls through enemies and shoves them back.',
     base: { dmg: 13, cd: 2.1, n: 1, width: 62, range: 300, push: 330 },
-    ups: [['Waves are 35% wider', s => s.width *= 1.35], ['+60% damage', s => s.dmg *= 1.6],
-      ['A second wave rolls out behind you', s => s.n = 2], ['Waves travel 50% farther and push harder', s => { s.range *= 1.5; s.push *= 1.3; }],
-      ['Casts 30% faster', s => s.cd *= .7], ['Waves roll out in all four directions, +50% damage', s => { s.n = 4; s.dmg *= 1.5; }]] },
+    ups: [['Waves are 35% wider', s => s.width *= 1.35], ['+60% damage', s => s.dmg *= 1.6], ['A second wave rolls out behind you', s => s.n = 2]] },
   earth: { name: 'Earth', color: '#d9a05b', start: 'Boulders circle you and crush what they touch.',
     base: { dmg: 20, n: 2, orbit: 84, size: 16, spin: 2.6, outer: 0 },
-    ups: [['+1 boulder', s => s.n++], ['+60% damage', s => s.dmg *= 1.6], ['Boulders are 40% bigger', s => s.size *= 1.4],
-      ['+2 boulders', s => s.n += 2], ['Boulders spin 40% faster', s => s.spin *= 1.4],
-      ['A second, wider ring of boulders, +30% damage', s => { s.outer = 6; s.dmg *= 1.3; }]] },
+    ups: [['+1 boulder', s => s.n++], ['+60% damage', s => s.dmg *= 1.6], ['Boulders are 40% bigger', s => s.size *= 1.4]] },
   fire: { name: 'Fire', color: '#ff7438', start: 'A fireball explodes and sets enemies alight.',
     base: { dmg: 19, cd: 1.5, n: 1, blast: 54, burn: 5, pool: 0 },
-    ups: [['Explosions are 30% bigger', s => s.blast *= 1.3], ['+1 fireball', s => s.n++], ['+60% damage and burning', s => { s.dmg *= 1.6; s.burn *= 1.6; }],
-      ['Explosions leave the ground burning', s => s.pool = 1], ['+1 fireball', s => s.n++],
-      ['Explosions are 50% bigger, +60% damage', s => { s.blast *= 1.5; s.dmg *= 1.6; }]] },
+    ups: [['Explosions are 30% bigger', s => s.blast *= 1.3], ['+1 fireball', s => s.n++], ['+60% damage and burning', s => { s.dmg *= 1.6; s.burn *= 1.6; }]] },
   lightning: { name: 'Lightning', color: '#ffe35a', start: 'A bolt strikes at once and jumps between enemies.',
     base: { dmg: 15, cd: 1.35, n: 1, jumps: 3, range: 330 },
-    ups: [['+2 jumps', s => s.jumps += 2], ['+50% damage', s => s.dmg *= 1.5], ['Casts 30% faster', s => s.cd *= .7],
-      ['+1 bolt', s => s.n++], ['+4 jumps', s => s.jumps += 4], ['+1 bolt, +70% damage', s => { s.n++; s.dmg *= 1.7; }]] },
+    ups: [['+2 jumps', s => s.jumps += 2], ['+50% damage', s => s.dmg *= 1.5], ['Casts 30% faster', s => s.cd *= .7]] },
   ice: { name: 'Ice', color: '#bdf1ff', start: 'A ring of frost bursts out and freezes enemies.',
     base: { dmg: 18, cd: 2.7, radius: 145, freeze: 1.2, echo: 0 },
-    ups: [['The ring reaches 25% farther', s => s.radius *= 1.25], ['Freezes for 60% longer', s => s.freeze *= 1.6], ['+80% damage', s => s.dmg *= 1.8],
-      ['Casts 25% faster', s => s.cd *= .75], ['The ring reaches 30% farther', s => s.radius *= 1.3],
-      ['A second ring follows each one, +60% damage', s => { s.echo = 1; s.dmg *= 1.6; }]] },
+    ups: [['The ring reaches 25% farther', s => s.radius *= 1.25], ['Freezes for 60% longer', s => s.freeze *= 1.6], ['+80% damage', s => s.dmg *= 1.8]] },
   arcane: { name: 'Arcane', color: '#dc7cff', start: 'Seeking darts hunt down enemies on their own.',
     base: { dmg: 10, cd: 1.15, n: 2, pierce: 0 },
-    ups: [['+1 dart', s => s.n++], ['+50% damage', s => s.dmg *= 1.5], ['+2 darts', s => s.n += 2],
-      ['Darts hit one more enemy before fading', s => s.pierce++], ['Casts 30% faster', s => s.cd *= .7],
-      ['+3 darts, and they hit two more enemies', s => { s.n += 3; s.pierce += 2; }]] },
+    ups: [['+1 dart', s => s.n++], ['+50% damage', s => s.dmg *= 1.5], ['+2 darts', s => s.n += 2]] },
+  wind: { name: 'Wind', color: '#7df0a6', start: 'A whirlwind sweeps enemies up and flings them away.',
+    base: { dmg: 6, cd: 3.4, n: 1, size: 44, life: 2.6 },
+    ups: [['Whirlwinds are 30% bigger', s => s.size *= 1.3], ['+60% damage', s => s.dmg *= 1.6], ['+1 whirlwind', s => s.n++]] },
+  dark: { name: 'Dark', color: '#9d7bff', start: 'Shadows eat away at enemies, and leap to another when one dies.',
+    base: { dmg: 5, cd: 2.2, n: 2, life: 4, leaps: 1, spread: 1, blast: 0 },
+    ups: [['+1 shadow', s => s.n++], ['+60% damage', s => s.dmg *= 1.6], ['Shadows leap to two enemies at once', s => s.spread++]] },
+  light: { name: 'Light', color: '#fff3b8', start: 'A ray of light pierces every enemy in its path.',
+    base: { dmg: 20, cd: 2.2, n: 1, width: 15, range: 520, heal: 0, both: 0 },
+    ups: [['Rays are 50% wider', s => s.width *= 1.5], ['+60% damage', s => s.dmg *= 1.6], ['+1 ray', s => s.n++]] },
+  plant: { name: 'Plant', color: '#b4dc3c', start: 'A thorny plant sprouts in the swarm, lashing enemies and rooting them.',
+    base: { dmg: 11, cd: 3.6, n: 1, radius: 100, life: 5, lash: 3, root: .4 },
+    ups: [['Vines lash two more enemies at once', s => s.lash += 2], ['+60% damage', s => s.dmg *= 1.6], ['+1 plant', s => s.n++]] },
 };
-const KEYS = Object.keys(SPELLS), MAX = 7;
-const statsFor = (key, level) => {
+const KEYS = Object.keys(SPELLS), MAX = 8, SPLIT_AT = 5;
+const statsFor = (key, level, split) => {
   const s = { ...SPELLS[key].base };
   SPELLS[key].ups.slice(0, level - 1).forEach(u => u[1](s));
+  if (split) { const v = SPLITS[key][split]; v.from(s); v.ups.slice(0, level - SPLIT_AT).forEach(u => u[1](s)); }
   return s;
 };
 const ICON = {
@@ -199,6 +208,10 @@ const ICON = {
   lightning: '<path d="M29 5L11 28h11l-4 17 20-25H26z"/>',
   ice: '<path d="M25 6v38M8.500 15.500l33 19M41.500 15.500l-33 19M19 9l6 6 6-6M19 41l6-6 6 6M8 22l8-2-2-8M42 28l-8 2 2 8M42 22l-8-2 2-8M8 28l8 2-2 8" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"/>',
   arcane: '<path d="M25 5l5 15 15 5-15 5-5 15-5-15-15-5 15-5z"/><circle cx="25" cy="25" r="4" fill="#fff"/>',
+  wind: '<path d="M5 18h25a7 7 0 1 0-7-7M5 27h33a7 7 0 1 1-7 7M5 36h15a5.500 5.500 0 1 1-5.500 5.500" fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"/>',
+  dark: '<path d="M25 3c3 7 10 8 14 14 7 11 3 25-5 28-2-3-4-4-6-1-2 4-4 4-6 0-2-3-4-2-6 1C7 42 4 28 11 18c4-6 11-7 14-15z"/><path d="M13 25l10 4c-1 5-8 5-10-4zM37 25l-10 4c1 5 8 5 10-4z" fill="#14211c"/>',
+  light: '<circle cx="25" cy="25" r="9"/><path d="M25 3v8M25 39v8M3 25h8M39 25h8M9.500 9.500l5.500 5.500M35 35l5.500 5.500M40.500 9.500L35 15M15 35l-5.500 5.500" fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"/>',
+  plant: '<path d="M25 24C24 11 32 5 45 5c1 13-6 20-20 19z"/><path d="M24 33C23 22 16 17 4 18c0 11 8 17 20 15z"/><path d="M25 46c-1-9 0-17 9-29M24 33c-3-4-6-6-11-8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M27 22l10-10M22 31l-9-7" fill="none" stroke="#14211c" stroke-width="2" stroke-linecap="round"/>',
   sword: '<path d="M41 5L20 28l3 4L45 9zM14 25l12 12-4 4-4-4-8 8-5-5 8-8-4-4z"/>',
   target: '<path d="M25 7a18 18 0 1 0 .1 0zM25 17a8 8 0 1 0 .1 0zM25 1v12M25 37v12M1 25h12M37 25h12" fill="none" stroke="currentColor" stroke-width="4"/>',
   burst: '<path d="M25 3l5 13 13-5-6 12 11 7-13 2 2 14-12-8-11 9 1-14-13-2 11-8-6-12 13 5z"/>',
@@ -240,7 +253,7 @@ const ICON = {
   a_feud: '<path d="M6 4l28 30-4 4L4 10zM44 4L16 34l4 4 26-28zM8 32l10 10-4 4-4-4-5 5-3-3 5-5-3-3zM42 32L32 42l4 4 4-4 5 5 3-3-5-5 3-3z"/>',
 };
 const icon = (k, c) => k.includes('+') ? pairIcon(k) : oneIcon(k, c);
-const pairIcon = k => { const [a, b] = k.split('+'), g = (e, t) => `<g transform="${t}" fill="${SPELLS[e].color}" style="color:${SPELLS[e].color}">${ICON[e]}</g>`; return `<svg viewBox="0 0 50 50" aria-hidden="true">${g(a, 'translate(0 0) scale(.62)')}${g(b, 'translate(19 19) scale(.62)')}</svg>`; };
+const pairIcon = k => { const [a, b] = partsOf(k), g = (e, t) => `<g transform="${t}" fill="${SPELLS[e].color}" style="color:${SPELLS[e].color}">${ICON[e]}</g>`; return `<svg viewBox="0 0 50 50" aria-hidden="true">${g(a, 'translate(0 0) scale(.62)')}${g(b, 'translate(19 19) scale(.62)')}</svg>`; };
 const oneIcon = (k, c) => `<svg viewBox="0 0 50 50" fill="${c}" style="color:${c}" aria-hidden="true">${ICON[k]}</svg>`;
 
 /* ---------- Enemies ---------- */
@@ -252,23 +265,38 @@ const FOES = {
 };
 const WAVE = 30, MAX_FOES = 340;
 
+/* ---------- Game modes ---------- */
+// ends: which boss ends the run (they come every 2.5 minutes). corrupt: how corrupted the map is from the start, 0 to 3.
+const MAPS = {
+  map1: { name: 'Map 1', corrupt: 0, ends: 4, text: 'Classic. Beat the boss at 10 minutes to win.' },
+  map2: { name: 'Map 2', corrupt: 1, ends: 4, text: 'Classic, corrupted, with tougher enemies. Beat the boss at 10 minutes to win.' },
+  map3: { name: 'Map 3', corrupt: 2, ends: 6, text: 'Classic, badly corrupted, and the hardest. Beat the boss at 15 minutes to win.' },
+  endless: { name: 'Endless', corrupt: 0, ends: 0, text: 'Never ends. The corruption spreads after the bosses at 10, 20 and 30 minutes.' },
+};
+const SPREADS = 4, WORST = 3; // in Endless, every fourth boss spreads the corruption by one step
+const HARDER = [{ hp: 1, dmg: 1, speed: 1 }, { hp: 1.35, dmg: 1.2, speed: 1.05 }, { hp: 1.65, dmg: 1.35, speed: 1.08 }, { hp: 2, dmg: 1.55, speed: 1.12 }]; // by corruption
+const NEXT_MAP = { map1: 'map2', map2: 'map3', map3: 'endless' };
+let picked = 'map1';
+try { const k = localStorage.getItem('og-map'); if (MAPS[k]) picked = k; } catch {}
+
 /* ---------- State ---------- */
-let G, best = null;
-try { best = JSON.parse(localStorage.getItem('og-best')); } catch {}
+let G, best = {}; // best run on each map
+try { best = JSON.parse(localStorage.getItem('og-best')) || {}; if (best.t) best = { endless: best }; } catch {}
 const keys = new Set();
 let stick = null, view = { w: 1000, h: 700, s: 1 };
 
 const newGame = () => ({
-  mode: 'demo', t: 0, wave: 0, x: 0, y: 0, hp: 100, maxHp: 100, face: 1, moving: 0, safe: 0, hurt: 0,
-  lvl: 1, xp: 0, need: 6, base: 1, over: 0, winds: 0, stats: {}, arts: [], coins: 0, shops: 0, stock: [], shopLeft: 0, bossN: 0, bossAt: 150, owed: 0, curses: [], feud: null, feudNext: null, mono: null, borrowedAt: 0, fus: {}, pets: {}, revived: false, chests: 0, picks: 0, burst: false, wardAt: 0, learning: 1,
+  mode: 'demo', map: 'endless', corrupt: 0, spread: null, wonAt: 0, t: 0, wave: 0, x: 0, y: 0, hp: 100, maxHp: 100, face: 1, moving: 0, safe: 0, hurt: 0,
+  lvl: 1, xp: 0, need: 6, base: 1, over: 0, winds: 0, stats: {}, arts: [], coins: 0, shops: 0, stock: [], shopLeft: 0, bossN: 0, bossAt: 150, owed: 0, curses: [], feud: null, feudNext: null, mono: null, borrowedAt: 0, fus: {}, pets: {}, mem: {}, evolve: null, revived: false, chests: 0, picks: 0, burst: false, wardAt: 0, learning: 1,
   wt: 0, magnet: 40, boss: null, arena: null, warns: [], things: [], power: 1, kills: 0, pending: 0, spells: {}, cds: {}, dealt: {}, spin: 0, shake: 0,
   foes: [], shots: [], waves: [], rings: [], bolts: [], pools: [], gems: [], bits: [], nums: [], spit: [], later: [], blasts: [],
   spawn: 0, input: null,
 });
 
-const learn = key => {
+// split is which form to take at level 5. Without one, it's picked at random.
+const learn = (key, split) => {
   const level = (G.spells[key]?.level || 0) + 1;
-  G.spells[key] = { level };
+  G.spells[key] = { level, split: level < SPLIT_AT ? null : G.spells[key].split || (SPLITS[key][split] ? split : shuffle(Object.keys(SPLITS[key]))[0]) };
   G.cds[key] ??= .3;
   G.dealt[key] ??= 0;
   refresh();
@@ -309,7 +337,7 @@ const hit = (e, amount, key, showNumber = true) => {
   if (e.dead) return;
   let d = amount * G.power;
   if (key === 'burst') d = amount; else d *= sway(key) * (cursed('headsman') ? (e.big ? 1.8 : .8) : 1);
-  if (e.big) d *= FUSE[key]?.boss ?? 1; // combos made for crowds hit big targets harder
+  if (e.big) d *= FUSE[key]?.boss ?? splitOf(key)?.boss ?? 1; // combos and splits made for crowds hit big targets harder
   if (e.big && G.arts.includes('bane')) d *= 1.35;
   if (G.hp < G.maxHp * .4 && G.arts.includes('candle')) d *= 1.4;
   const crit = Math.random() < G.crit; if (crit) d *= G.critx; else if (cursed('ruin') && key !== 'burst') d *= .8;
@@ -321,13 +349,12 @@ const hit = (e, amount, key, showNumber = true) => {
   }
   if (e.hp <= 0) {
     e.dead = true; G.kills++;
+    if (e.blight > 0) leap(e);
+    if (e.freeze > 0 && G.spells.ice?.split === 'shatter') { const { x, y } = e, s = G.spells.ice; G.later.push({ t: .05, run: () => shatter(x, y, s) }); }
     if (G.arts.includes('fang') && G.kills % 10 === 0) G.hp = Math.min(G.maxHp, G.hp + 1);
     if (cursed('leech') && G.kills % 4 === 0) G.hp = Math.min(G.maxHp, G.hp + 1);
-    const shock = G.fus['fire+ice'];
-    if (shock && (e.burn > 0 || e.freeze > 0 || e.slow > 0) && G.later.length < 24) {
-      const { x, y } = e, R = (54 + shock.level * 14) * G.area;
-      G.later.push({ t: .1, run: () => { G.blasts.push({ x, y, r: R, life: .25 }); bits(x, y, '#bdf1ff', 5, 200); strike(x, y, R, shock.dmg, 'fire+ice', o => { o.slow = Math.max(o.slow, .6); }); } });
-    }
+    const brand = G.fus['shatter+blades'];
+    if (brand && e.freeze > 0) { const { x, y } = e; G.later.push({ t: .05, run: () => shatter(x, y, { shards: 6, through: 1, dmg: brand.dmg }, 'shatter+blades') }); }
     bits(e.x, e.y, FOES[e.type].color, e.big ? 22 : 6);
     dropGem(e.x, e.y, e.xp);
     if (e.big) dropCoins(e.x - 18, e.y + 10, e.boss ? (e.boss.big ? 40 : 15) : 8); else if (Math.random() < COIN_CHANCE) dropCoins(e.x + rnd(-8, 8), e.y + 6, 1);
@@ -350,7 +377,7 @@ const dropGem = (x, y, xp) => {
   G.gems.push({ x, y, xp });
 };
 const hurtPlayer = d => {
-  if (G.safe > 0 || G.mode === 'demo') return;
+  if (G.safe > 0 || G.mode === 'demo' || G.wonAt) return; d *= HARDER[G.corrupt].dmg;
   if (G.arts.includes('moon') && G.t >= G.wardAt) { G.wardAt = G.t + 20; G.safe = .8; bits(G.x, G.y, '#cfd8ff', 24, 240); return; }
   if (G.arts.includes('thorn')) { G.blasts.push({ x: G.x, y: G.y, r: 120, life: .25 }); strike(G.x, G.y, 120, 25 * toughness(G.wave - 1), 'thorn'); }
   G.hp -= d * G.armor; G.safe = .4; G.hurt = .3; G.shake = calm ? 0 : 7;
@@ -361,6 +388,12 @@ const hurtPlayer = d => {
 };
 
 /* ---------- Casting ---------- */
+const darts = (x, y, s) => {
+  for (let i = 0; i < s.n; i++) {
+    const a = rnd(0, TAU);
+    G.shots.push({ key: 'arcane', x, y, vx: Math.cos(a) * 200, vy: Math.sin(a) * 200, life: 2.6, left: s.pierce, seen: new Set(), target: null, s, trail: [] });
+  }
+};
 const cast = {
   water(s) {
     const t = byDistance(near(G.x, G.y, s.range + 80), G.x, G.y)[0];
@@ -403,16 +436,125 @@ const cast = {
   },
   arcane(s) {
     if (!near(G.x, G.y, 420).some(onScreen)) return false;
+    darts(G.x, G.y - 10, s);
+  },
+  wind(s) {
+    if (!near(G.x, G.y, 420).some(onScreen)) return false;
     for (let i = 0; i < s.n; i++) {
-      const a = rnd(0, TAU);
-      G.shots.push({ key: 'arcane', x: G.x, y: G.y - 10, vx: Math.cos(a) * 200, vy: Math.sin(a) * 200, life: 2.6, left: s.pierce, seen: new Set(), target: null, s, trail: [] });
+      const t = crowd() || G, a = Math.atan2(t.y - G.y, t.x - G.x) + (i ? rnd(-.6, .6) : 0);
+      thing({ x: G.x + Math.cos(a) * 30, y: G.y + Math.sin(a) * 30, a, life: s.life, aim: .6, turn: i % 2 ? -1 : 1,
+        up(dt) {
+          if ((this.aim -= dt) <= 0) { this.aim = .6; this.to = crowd(); }
+          if (this.to && !this.to.dead) { const d = Math.atan2(this.to.y - this.y, this.to.x - this.x) - this.a; this.a += clamp(Math.atan2(Math.sin(d), Math.cos(d)), -3 * dt, 3 * dt); }
+          const sway = this.a + Math.sin(this.life * 4) * .5; this.x += Math.cos(sway) * 150 * dt; this.y += Math.sin(sway) * 150 * dt;
+          const tick = every(this, dt, .25);
+          if (s.toss && (this.throwIn = (this.throwIn ?? .6) - dt) <= 0) { // Titan tornado: throw one enemy at another
+            this.throwIn = s.toss; const e = near(this.x, this.y, s.size).find(o => !o.big && !(o.held > 0)), t = e && crowd();
+            if (e && t) {
+              const x0 = e.x, y0 = e.y, a = Math.atan2(t.y - y0, t.x - x0) + (t === e ? rnd(0, TAU) : 0), far = clamp(Math.hypot(t.x - x0, t.y - y0), 130, 330), x1 = x0 + Math.cos(a) * far, y1 = y0 + Math.sin(a) * far;
+              thing({ x: x0, y: y0, life: .45, up() { const q = 1 - Math.max(0, this.life) / .45; if (e.dead) return; e.held = .1; e.x = x0 + (x1 - x0) * q; e.y = y0 + (y1 - y0) * q; e.lift = Math.sin(q * Math.PI) * 60; },
+                end() { e.lift = 0; strike(x1, y1, 66 * G.area, s.dmg * 3.5, 'wind'); popRing(x1, y1, 66 * G.area, '#7df0a6'); }, draw() {} });
+            }
+          }
+          for (const e of near(this.x, this.y, s.size)) {
+            if (e.held > 0) continue;
+            if (!e.big) { // swept round the middle
+              const dx = this.x - e.x, dy = this.y - e.y, d = Math.hypot(dx, dy) || 1, v = (e.type === 'brute' ? .5 : 1) * dt;
+              e.slow = Math.max(e.slow, .2); e.x += (dx * 2 - dy / d * 190 * this.turn) * v; e.y += (dy * 2 + dx / d * 190 * this.turn) * v;
+            }
+            if (tick) hit(e, s.dmg, 'wind');
+          }
+        },
+        end() { for (const e of near(this.x, this.y, s.size)) if (!e.big) { const b = Math.atan2(e.y - G.y, e.x - G.x); e.kx += Math.cos(b) * 380; e.ky += Math.sin(b) * 380; } bits(this.x, this.y, '#d6ffe4', 8, 260); },
+        draw(c) {
+          const w = s.size, h = w * 1.7, k = Math.min(1, this.life * 4, (s.life - this.life) * 5 + .1);
+          c.save(); c.translate(this.x, this.y + w * .25); c.lineCap = 'round';
+          c.globalAlpha = .25 * k; c.fillStyle = '#7df0a6'; c.beginPath(); c.moveTo(-w * .25, 0); c.quadraticCurveTo(-w * .35, -h * .6, -w, -h); c.lineTo(w, -h); c.quadraticCurveTo(w * .35, -h * .6, w * .25, 0); c.fill();
+          c.beginPath(); c.ellipse(0, 0, w, w * .4, 0, 0, TAU); c.fill();
+          for (let j = 0; j < 7; j++) {
+            const q = j / 6, x = Math.sin(G.t * 5 + q * 4) * w * .1, W = w * (.25 + .75 * q ** 1.6), b = (G.t * 11 + j * 1.9) * this.turn;
+            c.globalAlpha = k * (.6 + .35 * q); c.strokeStyle = j % 2 ? '#7df0a6' : '#e8fff0'; c.lineWidth = 2.5 + 2 * q;
+            c.beginPath(); c.ellipse(x, -h * q, W, W * .3, 0, b, b + 4.2); c.stroke();
+          }
+          c.restore(); c.globalAlpha = 1;
+        } });
     }
   },
+  dark(s) {
+    // giants and bosses first, even when a shadow is already on them
+    const list = [...near(G.x, G.y, 400).filter(e => e.big && onScreen(e)), ...prey(G.x, G.y, 400).filter(e => !e.big)].slice(0, s.n);
+    if (!list.length) return false;
+    for (const e of list) haunt(G.x, G.y - 10, e, s, s.leaps);
+  },
+  light(s) {
+    const list = near(G.x, G.y, s.range).filter(onScreen); if (!list.length) return false;
+    const { x, y } = G, inRay = a => { const p = Math.cos(a), q = Math.sin(a); return near(x, y, s.range).filter(e => { const dx = e.x - x, dy = e.y - y, along = dx * p + dy * q; return (along > 0 || s.both) && Math.abs(dx * q - dy * p) < e.r + s.width; }); };
+    // look at a few enemies, and shine where the most are lined up
+    const tries = Array.from({ length: 10 }, () => { const e = list[Math.floor(Math.random() * list.length)], a = Math.atan2(e.y - y, e.x - x); return { a, worth: inRay(a).reduce((n, o) => n + (o.boss ? 30 : o.big ? 5 : 1), 0) }; }).sort((m, n) => n.worth - m.worth);
+    const rays = [];
+    for (const t of tries) if (rays.length < s.n && rays.every(a => Math.cos(a - t.a) < .96)) rays.push(t.a);
+    while (rays.length < s.n) rays.push(rays[0] + TAU / 4 * rays.length);
+    for (const a of rays) for (const e of inRay(a)) hit(e, s.dmg, 'light');
+    if (s.heal) G.hp = Math.min(G.maxHp, G.hp + s.heal);
+    thing({ x, y, life: .4, draw(c) {
+      const k = this.life / .4; c.lineCap = 'round';
+      for (const a of rays) { const p = Math.cos(a) * s.range, q = Math.sin(a) * s.range, from = s.both ? 1 : 0;
+        for (const [col, w, o] of [['#ffd76a', 2.4, .22], ['#fff3b8', 1.5, .5], ['#ffffff', .6, .9]]) { c.globalAlpha = o * k; c.strokeStyle = col; c.lineWidth = s.width * w * (.4 + .6 * k); c.beginPath(); c.moveTo(x - p * from, y - 8 - q * from); c.lineTo(x + p, y - 8 + q); c.stroke(); } }
+      disc(c, x, y - 8, s.width * 1.6 * k, '#fff3b8', .5 * k);
+    } });
+  },
+  plant(s) {
+    if (!near(G.x, G.y, 420).some(onScreen)) return false;
+    for (let i = 0; i < s.n; i++) {
+      const t = crowd(330) || crowd(); if (!t) return;
+      const a = rnd(0, TAU);
+      thing({ x: t.x + Math.cos(a) * 20, y: t.y + Math.sin(a) * 20, life: s.life, tick: .3, vines: [], swing: 0, seed: a,
+        up(dt) {
+          this.swing = Math.max(0, this.swing - dt);
+          if (!every(this, dt, .6)) return;
+          const l = near(this.x, this.y, s.radius), big = l.filter(e => e.big);
+          this.vines = [...big, ...byDistance(l.filter(e => !e.big), this.x, this.y)].slice(0, s.lash).map(e => { if (!e.big) e.root = s.root; hit(e, s.dmg, 'plant'); return [e.x, e.y]; });
+          if (this.vines.length) this.swing = .3;
+        },
+        draw(c) {
+          const k = Math.min(1, (s.life - this.life) * 4, this.life * 3), sway = Math.sin(G.t * 3 + this.seed) * 4, { x, y } = this, top = y - 46 * k;
+          c.lineCap = 'round'; c.lineJoin = 'round';
+          c.globalAlpha = .3 * k; c.strokeStyle = '#b4dc3c'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, s.radius * k, 0, TAU); c.stroke(); c.globalAlpha = 1;
+          if (this.swing > 0) { const q = Math.sin(Math.min(1, this.swing / .3) * Math.PI / 2); for (const [i, [vx, vy]] of this.vines.entries()) { const dx = vx - x, dy = vy - y + 8, d = Math.hypot(dx, dy) || 1, P = Array.from({ length: 11 }, (_, j) => { const u = j / 10, o = (i % 2 ? 1 : -1) * (8 + d * .1) * Math.sin(u * Math.PI) * Math.sin(u * 5.6 - G.t * 9 + i); return [x + dx * u * q - dy / d * o, y - 8 + dy * u * q + dx / d * o]; }); tube(c, P, u => 4.5 * (1 - u) + 1.3, [['#24390f', 1.6], ['#7fb02c', 0]]); } }
+          c.fillStyle = '#0005'; c.beginPath(); c.ellipse(x, y + 5, 24 * k, 8 * k, 0, 0, TAU); c.fill();
+          for (const d of [-1, 1]) { c.fillStyle = d < 0 ? '#5f8f1f' : '#8fbf2e'; c.beginPath(); c.moveTo(x, y + 3); c.quadraticCurveTo(x + d * 12 * k, y - 24 * k, x + d * 34 * k, y - 14 * k); c.quadraticCurveTo(x + d * 20 * k, y + 5, x, y + 3); c.fill(); }
+          c.strokeStyle = '#4b7318'; c.lineWidth = 7 * k; c.beginPath(); c.moveTo(x, y + 2); c.quadraticCurveTo(x - sway, y - 22 * k, x + sway, top); c.stroke();
+          for (let i = 0; i < 5; i++) { const b = i * TAU / 5 - .3 + sway * .03; disc(c, x + sway + Math.cos(b) * 10 * k, top + Math.sin(b) * 10 * k, 8 * k, '#ff7fae'); }
+          disc(c, x + sway, top, 8 * k, '#ffe07a');
+        } });
+    }
+  },
+};
+// Dark: a shadow flies to an enemy, eats at it for a while, and leaps on to others if it dies.
+const prey = (x, y, range) => byDistance(near(x, y, range).filter(e => !(e.blight > 0) && !(e.marked > G.t) && onScreen(e)), x, y);
+const haunt = (x, y, e, s, leaps) => {
+  e.marked = G.t + .5;
+  thing({ x, y, life: .3, trail: [],
+    up(dt) { const k = Math.min(1, dt / Math.max(dt, this.life + dt)); this.trail.unshift([this.x, this.y]); this.trail.length = Math.min(7, this.trail.length); this.x += (e.x - this.x) * k; this.y += (e.y - this.y) * k; },
+    end() {
+      if (e.dead) { const next = prey(this.x, this.y, 170)[0]; if (next) haunt(this.x, this.y, next, s, leaps); return; }
+      if (!(e.blight > 0)) e.rot = .5;
+      e.blight = s.life; e.shadow = s; e.leaps = leaps; hit(e, s.dmg, 'dark');
+    },
+    draw(c) { this.trail.forEach(([a, b], i) => disc(c, a, b, 9 - i, '#9d7bff', .5 - i * .06)); disc(c, this.x, this.y, 10, '#9d7bff'); disc(c, this.x, this.y, 7, '#140a26'); } });
+};
+const leap = e => {
+  const { x, y, shadow: s, leaps } = e;
+  if (leaps > 0) for (const o of prey(x, y, 170).slice(0, s.spread)) haunt(x, y, o, s, leaps - 1);
+  if (s.blast && G.later.length < 24) G.later.push({ t: .1, run: () => {
+    strike(x, y, s.blast, s.dmg * 2, 'dark');
+    thing({ x, y, life: .3, draw(c) { const k = this.life / .3; disc(c, x, y, s.blast * (1 - k * .6), '#1d0f38', k * .7); c.globalAlpha = k; c.strokeStyle = '#9d7bff'; c.lineWidth = 5 * k + 1; c.beginPath(); c.arc(x, y, s.blast * (1 - k * .6), 0, TAU); c.stroke(); c.globalAlpha = 1; } });
+  } });
 };
 const explode = (x, y, s) => {
   G.blasts.push({ x, y, r: s.blast, life: .32 });
   bits(x, y, '#ffb35c', 7, 190);
-  for (const e of near(x, y, s.blast)) { e.burn = 2.5; e.burnDmg = s.burn; hit(e, s.dmg, 'fire'); }
+  for (const e of near(x, y, s.blast)) { scorch(e, s.burn, 'fire'); hit(e, s.dmg, 'fire'); }
   if (s.pool && G.pools.length < 40) G.pools.push({ x, y, r: s.blast * .8, life: 2.6, tick: 0, dmg: s.burn });
 };
 
@@ -485,7 +627,7 @@ const CURSES = {
   feud:     { name: 'Blood feud', icon: 'a_feud', late: true, gain: 'One of your magics and its combos deal double damage', pay: 'The opposite magic and its combos deal half' },
 };
 const CURSE_RED = '#ff7a6b', cursed = k => G.curses.includes(k);
-const OPPOSITE = { water: 'fire', fire: 'water', earth: 'lightning', lightning: 'earth', ice: 'arcane', arcane: 'ice' };
+const OPPOSITE = { water: 'fire', fire: 'water', earth: 'lightning', lightning: 'earth', ice: 'arcane', arcane: 'ice', light: 'dark', dark: 'light', wind: 'plant', plant: 'wind' };
 // The combo that Monomania locks on to: highest level first, then most damage this run.
 const topCombo = () => Object.keys(G.fus).sort((a, b) => G.fus[b].level - G.fus[a].level || G.dealt[b] - G.dealt[a])[0];
 const curseText = k => {
@@ -497,9 +639,9 @@ const curseText = k => {
 const curseLines = k => { const [a, b] = curseText(k); return `<i class="gain">${a}</i><i class="pay">${b}</i>`; };
 const offerCurse = () => {
   // Blood feud picks one of your magics whose opposite isn't inside the same combo.
-  const mine = KEYS.filter(e => (G.spells[e] || usedUp(e)) && !Object.keys(G.fus).some(k => k.split('+').includes(e) && k.split('+').includes(OPPOSITE[e])));
+  const mine = KEYS.filter(e => (G.spells[e] || usedUp(e)) && !Object.keys(G.fus).some(k => partsOf(k).includes(e) && partsOf(k).includes(OPPOSITE[e])));
   G.feudNext = mine[Math.floor(Math.random() * mine.length)] || null;
-  const left = free().length, makesSense = { hollow: left > 0, hermit: left > 0, mono: topCombo() && left > 1, feud: G.feudNext };
+  const left = free().length, makesSense = { hollow: left > 0, hermit: left > 0, mono: topCombo() && Object.keys(FUSE).some(canStill), feud: G.feudNext };
   return shuffle(Object.keys(CURSES).filter(k => !cursed(k) && (!CURSES[k].late || G.bossN >= 2) && (makesSense[k] ?? true))).slice(0, 1).map(k => 'curse:' + k);
 };
 const takeCurse = k => {
@@ -512,14 +654,413 @@ const takeCurse = k => {
 // How much a spell or combo is raised or lowered by its element, artifacts and curses.
 const sway = key => {
   let m = 1;
-  for (const e of key.split('+')) m *= G.elem[e] ?? 1;
+  for (const e of partsOf(key)) m *= G.elem[e] ?? 1;
   if (FUSE[key]) m *= (cursed('hollow') ? 1.7 : 1) * (cursed('hermit') ? .65 : 1) * (cursed('mono') && G.mono === key ? 2.2 : 1);
   else if (SPELLS[key]) m *= (cursed('hollow') ? .6 : 1) * (cursed('hermit') ? 1.7 : 1);
   return m;
 };
 
-/* ---------- Combos: one for every pair of magics ---------- */
-const FUSE_MAX = 5;
+/* ---------- Splits: at level 5 each magic becomes one of two new forms, for the rest of the run ---------- */
+// from: what changes at level 5, starting from the level 4 numbers. ups: levels 6, 7 and 8.
+// cast works like a normal spell. tick runs all the time, and m is the split's own memory for this run.
+// paint draws a tick split, below the enemies if low is set. boss multiplies damage to giants and bosses.
+const SPLITS = {
+  water: {
+    bubble: { name: 'Bubble prison', boss: 2, text: 'No more waves. Bubbles trap enemies and lift them, then pop and hurt everyone nearby.',
+      from: s => { Object.assign(s, { dmg: 46, cd: 2.6, n: 4, blast: 74, hold: 1.5 }); },
+      ups: [['+2 bubbles', s => s.n += 2], ['Pops are 35% bigger, +50% damage', s => { s.blast *= 1.35; s.dmg *= 1.5; }], ['+3 bubbles, +60% damage', s => { s.n += 3; s.dmg *= 1.6; }]],
+      cast(s) {
+        const list = shuffle(near(G.x, G.y, 380).filter(e => onScreen(e) && !(e.held > 0))).sort((a, b) => !!b.big - !!a.big).slice(0, s.n);
+        if (!list.length) return false;
+        for (const e of list) thing({ x: e.x, y: e.y, life: s.hold, e, lift: 0,
+          up(dt) { if (e.dead) { this.life = 0; return; } this.x = e.x; this.y = e.y; if (!e.big) { e.held = .1; this.lift = Math.min(26, this.lift + 40 * dt); e.lift = this.lift; } },
+          end() { bits(this.x, this.y - this.lift, '#bfe6ff', 8, 220); strike(this.x, this.y, s.blast, s.dmg, 'water'); popRing(this.x, this.y, s.blast, '#4db5ff'); },
+          draw(c) { const r = e.r + 11 + Math.sin(G.t * 9 + e.seed) * 1.5, y = this.y - this.lift; disc(c, this.x, y, r, '#4db5ff', .3); ringAt(c, this.x, y, r, '#d8f2ff', 3, .9); disc(c, this.x - r * .4, y - r * .45, r * .16, '#fff', .9); } });
+      } },
+    torrent: { name: 'Torrent', text: 'Waves become one steady jet, like a fire hose that follows the nearest enemy.',
+      from: s => { Object.assign(s, { dmg: 15, cd: 0, n: 1, width: 20, range: 330, push: 70 }); },
+      ups: [['The jet is 50% wider', s => s.width *= 1.5], ['+60% damage', s => s.dmg *= 1.6], ['A second jet sprays out behind you, +40% damage', s => { s.n = 2; s.dmg *= 1.4; }]],
+      tick(s, dt, m) {
+        const list = near(G.x, G.y, s.range).filter(onScreen); m.on = clamp((m.on || 0) + (list.length ? 5 : -4) * dt, 0, 1);
+        if (!list.length) return;
+        const t = list.find(e => e.boss) || byDistance(list, G.x, G.y)[0]; m.a = turnTo(m.a ?? angleTo(t), angleTo(t), 5 * dt);
+        if (!every(m, dt, .15 * G.haste)) return;
+        for (let i = 0; i < s.n; i++) { const a = m.a + i * Math.PI; for (const e of inLine(G.x, G.y, a, s.range, s.width)) { if (!e.boss) { const k = s.push * (e.big ? .15 : e.type === 'brute' ? .5 : 1); e.kx += Math.cos(a) * k; e.ky += Math.sin(a) * k; } hit(e, s.dmg, 'water'); } }
+      },
+      paint(c, s, m) {
+        if (!(m.on > 0)) return; c.lineCap = 'round';
+        for (let i = 0; i < s.n; i++) {
+          const a = m.a + i * Math.PI, p = Math.cos(a), q = Math.sin(a), L = s.range * m.on, y = G.y - 8, w = s.width;
+          const at = (d, o = 0) => { const u = Math.sin(d * .035 - G.t * 20) * w * .2 * Math.min(1, d / 120) + o; return [G.x + p * d - q * u, y + q * d + p * u]; }, P = Array.from({ length: 17 }, (_, j) => at(24 + (L - 24) * j / 16)), wide = u => w * (.45 + .6 * Math.sqrt(u));
+          if (L < 40) continue; c.globalAlpha = .45; tube(c, P, wide, [['#1f6fb5', w * .3]]); c.globalAlpha = .92; tube(c, P, wide, [['#3fa6f2', 0], ['#8fd2ff', -w * .28, .12]]);
+          c.strokeStyle = '#eafaff'; c.lineWidth = 3; for (let j = 0; j < 7; j++) { const d = 30 + (L - 80) * ((G.t * 2.2 + j * .383) % 1), o = Math.sin(j * 4.1) * w * .5; c.globalAlpha = .85; c.beginPath(); c.moveTo(...at(d, o)); c.lineTo(...at(d + 16, o)); c.lineTo(...at(d + 34, o)); c.stroke(); }
+          for (let j = 0; j < 14; j++) { const z = (G.t * 2.6 + j * .271) % 1, b = a + Math.sin(j * 12.9) * 1.5, [ex, ey] = P[16], f = w * (.3 + z * 1.9); disc(c, ex + Math.cos(b) * f, ey + Math.sin(b) * f, w * .34 * (1 - z) + 1.5, j % 3 ? '#d8f2ff' : '#8fd2ff', .85 * (1 - z) * m.on); }
+        }
+        c.globalAlpha = 1;
+      } },
+  },
+  earth: {
+    sling: { name: 'Rockslinger', text: 'Your boulders fly off to smash enemies far away, then come back to circle you.',
+      from: s => { Object.assign(s, { dmg: 42, n: 4, reach: 330, wait: .9, quake: 0 }); },
+      ups: [['+2 boulders', s => s.n += 2], ['+60% damage', s => s.dmg *= 1.6], ['Boulders burst where they land, +2 boulders', s => { s.quake = 70; s.n += 2; }]],
+      tick(s, dt, m) {
+        const R = m.rocks ??= []; while (R.length < s.n) R.push({ x: G.x, y: G.y, out: 0, wait: rnd(.2, 1) });
+        const orbit = Math.PI * 2 / R.length;
+        R.forEach((r, i) => {
+          const hx = G.x + Math.cos(G.spin + i * orbit) * s.orbit, hy = G.y + Math.sin(G.spin + i * orbit) * s.orbit;
+          if (r.out === 1) { // on its way
+            const d = Math.hypot(r.tx - r.x, r.ty - r.y), v = 640 * dt;
+            if (d <= v) { r.x = r.tx; r.y = r.ty; r.out = 2; if (s.quake) { strike(r.x, r.y, s.quake * G.area, s.dmg * .8, 'earth'); popRing(r.x, r.y, s.quake * G.area, '#d9a05b'); } bits(r.x, r.y, '#e0ae72', 7, 180); }
+            else { r.x += (r.tx - r.x) / d * v; r.y += (r.ty - r.y) / d * v; }
+          } else {
+            const d = Math.hypot(hx - r.x, hy - r.y), v = (r.out ? 560 : 900) * dt;
+            if (d <= v) { r.x = hx; r.y = hy; if (r.out) { r.out = 0; r.wait = s.wait * G.haste * rnd(.8, 1.2); } } else { r.x += (hx - r.x) / d * v; r.y += (hy - r.y) / d * v; }
+            if (!r.out && (r.wait -= dt) <= 0) { const l = near(G.x, G.y, s.reach).filter(onScreen), t = l.find(e => e.boss) || l[Math.floor(Math.random() * l.length)]; r.wait = .15; if (t) { const a = angleTo(t), q = Math.hypot(t.x - G.x, t.y - G.y) + 30; r.out = 1; r.tx = G.x + Math.cos(a) * q; r.ty = G.y + Math.sin(a) * q; } }
+          }
+        });
+      } },
+    tremor: { name: 'Tremor', text: 'No more boulders. You stomp, and the ground cracks open around you and stuns enemies.',
+      from: s => { Object.assign(s, { dmg: 74, cd: 2.3, n: 0, outer: 0, radius: 165, stun: 1, echo: 0 }); },
+      ups: [['The ground cracks 30% farther', s => s.radius *= 1.3], ['Stuns for 60% longer, +50% damage', s => { s.stun *= 1.6; s.dmg *= 1.5; }], ['A second quake follows each one, +40% damage', s => { s.echo = 1; s.dmg *= 1.4; }]],
+      cast(s) {
+        if (!near(G.x, G.y, s.radius * .9).length) return false;
+        const quake = () => {
+          const { x, y } = G, turn = rnd(0, TAU); if (!calm) G.shake = Math.max(G.shake, 3.5); bits(x, y + 10, '#d9a05b', 12, 260);
+          strike(x, y, s.radius, s.dmg, 'earth', e => { if (!e.big) { e.held = Math.max(e.held || 0, s.stun); e.dizzy = Math.max(e.dizzy || 0, s.stun); } });
+          thing({ x, y, life: .9, low: true, draw(c) {
+            const k = 1 - this.life / .9, L = s.radius * Math.min(1, k * 4), f = Math.min(1, this.life * 2.2); c.lineCap = c.lineJoin = 'round';
+            for (const [col, w] of [['#0a120f', 11], ['#d9a05b', 3]]) { c.globalAlpha = f; c.strokeStyle = col; c.beginPath(); c.lineWidth = w * f;
+              for (let i = 0; i < 9; i++) { const a = turn + i * TAU / 9; c.moveTo(x, y + 8); for (let j = 1; j < 5; j++) { const b = a + Math.sin(i * 5 + j * 2.4) * .17; c.lineTo(x + Math.cos(b) * L * j / 4, y + 8 + Math.sin(b) * L * j / 4); } } c.stroke(); }
+            ringAt(c, x, y + 6, s.radius * Math.min(1, k * 3), '#e0ae72', 7 * f, f * .8);
+          } });
+        };
+        quake(); if (s.echo) G.later.push({ t: .5, run: quake });
+      } },
+  },
+  fire: {
+    breath: { name: "Dragon's breath", boss: 1.2, text: 'No more fireballs. You breathe a wide cone of flame at the nearest enemies.',
+      from: s => { Object.assign(s, { dmg: 16, cd: 2, n: 1, range: 195, wide: .5, burn: 9, long: 1.3 }); },
+      ups: [['Flames reach 30% farther', s => s.range *= 1.3], ['+60% damage and burning', s => { s.dmg *= 1.6; s.burn *= 1.6; }], ['The cone is twice as wide, +40% damage', s => { s.wide *= 2; s.dmg *= 1.4; }]],
+      cast(s) {
+        const R = s.range * G.area, first = byDistance(near(G.x, G.y, R).filter(onScreen), G.x, G.y)[0]; if (!first) return false;
+        thing({ life: s.long, a: angleTo(first), fx: [],
+          up(dt) {
+            const l = near(G.x, G.y, R), t = l.find(e => e.boss) || byDistance(l, G.x, G.y)[0]; if (t) this.a = turnTo(this.a, angleTo(t), 4 * dt);
+            for (let i = 0; i < 1 + (s.wide > .7) && this.life > .2; i++) this.fx.push({ a: this.a + rnd(-1, 1) * s.wide, q: 0, v: rnd(.8, 1.2) });
+            for (const p of this.fx) p.q += dt * 2.5 * p.v; this.fx = this.fx.filter(p => p.q < 1);
+            if (every(this, dt, .15)) for (const e of l) if (Math.abs(gapTo(this.a, angleTo(e))) < s.wide + e.r / (Math.hypot(e.x - G.x, e.y - G.y) + 1)) { scorch(e, s.burn, 'fire'); hit(e, s.dmg, 'fire'); }
+          },
+          draw(c) { for (const p of this.fx) { const d = 16 + p.q * R * .95; flame(c, G.x + Math.cos(p.a) * d, G.y - 8 + Math.sin(p.a) * d, 8 + p.q * 34 * s.wide ** .5 * 1.4, p.q); } c.globalAlpha = 1; } });
+      } },
+    keg: { name: 'Powderkeg', text: 'Fireballs stick to an enemy, tick down, then go off in one huge explosion.',
+      from: s => { Object.assign(s, { dmg: 92, cd: 1.9, n: 2, blast: 105, burn: 9, fuse: 1.1, pool: 0 }); },
+      ups: [['+1 fireball', s => s.n++], ['Explosions are 35% bigger, +30% damage', s => { s.blast *= 1.35; s.dmg *= 1.3; }], ['+1 fireball, +50% damage, and the ground keeps burning', s => { s.n++; s.dmg *= 1.5; s.pool = 1; }]],
+      cast(s) {
+        const list = near(G.x, G.y, 420).filter(onScreen); if (!list.length) return false;
+        const big = list.filter(e => e.big);
+        for (let i = 0; i < s.n; i++) {
+          const e = big[i % 2 ? big.length : 0] || crowd() || list[0];
+          thing({ x: G.x, y: G.y - 10, life: s.fuse + .25, e,
+            up(dt) { const fly = this.life - s.fuse; if (fly > 0) { const k = Math.min(1, dt / (fly + dt)); this.x += (e.x - this.x) * k; this.y += (e.y - this.y) * k; } else if (!e.dead) { this.x = e.x; this.y = e.y; } },
+            end() { if (!calm) G.shake = Math.max(G.shake, 2); explode(this.x, this.y, s); },
+            draw(c) { const y = this.y - (this.life < s.fuse && !e.dead ? e.r * .7 : 0), q = 1 - this.life / s.fuse, r = 10 + 3 * Math.sin(G.t * (12 + q * 30)); disc(c, this.x, y, r + 9, '#ff7438', .35); disc(c, this.x, y, r, '#3a1712'); disc(c, this.x, y, r * .62, Math.sin(G.t * (12 + q * 30)) > 0 ? '#ffe9b0' : '#ff7438'); if (this.life < s.fuse) { c.strokeStyle = '#ffd08a'; c.lineWidth = 4; c.beginPath(); c.arc(this.x, y, r + 7, -Math.PI / 2, -Math.PI / 2 + TAU * this.life / s.fuse); c.stroke(); } } });
+        }
+      } },
+  },
+  lightning: {
+    field: { name: 'Static field', boss: 2, text: 'No more bolts. The air around you crackles and zaps everything that comes close.',
+      from: s => { Object.assign(s, { dmg: 19, cd: 0, n: 0, radius: 128, gap: .42, shock: 0 }); },
+      ups: [['The field reaches 25% farther', s => s.radius *= 1.25], ['Zaps 35% faster', s => s.gap *= .65], ['Zaps slow enemies, +60% damage', s => { s.shock = 1; s.dmg *= 1.6; }]],
+      tick(s, dt, m) {
+        if (!every(m, dt, s.gap * G.haste)) return;
+        shuffle(near(G.x, G.y, s.radius)).forEach((e, i) => { if (i < 9) zap(G.x, G.y - 12, e); if (s.shock) e.slow = Math.max(e.slow, .7); hit(e, s.dmg, 'lightning'); });
+      }, low: true,
+      paint(c, s) {
+        disc(c, G.x, G.y, s.radius, '#ffe35a', .09); ringAt(c, G.x, G.y, s.radius, '#ffe35a', 2.5, .45);
+        c.globalAlpha = .75; c.strokeStyle = '#fff6b0'; c.lineWidth = 2.5; c.lineJoin = 'round'; c.beginPath();
+        for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + Math.floor(G.t * 9) * 1.3; for (let j = 0; j < 5; j++) { const b = a + j * .1, r = s.radius + (j % 2 ? 7 : -7) * Math.sin(G.t * 31 + i + j); j ? c.lineTo(G.x + Math.cos(b) * r, G.y + Math.sin(b) * r) : c.moveTo(G.x + Math.cos(b) * r, G.y + Math.sin(b) * r); } }
+        c.stroke(); c.globalAlpha = 1;
+      } },
+    chain: { name: 'Chain lightning', text: 'One bolt that keeps on jumping, hitting harder with every jump.',
+      from: s => { Object.assign(s, { dmg: 27, cd: 1, n: 1, jumps: 13, range: 360, grow: .06 }); },
+      ups: [['+6 jumps', s => s.jumps += 6], ['+50% damage', s => s.dmg *= 1.5], ['A second chain, +6 jumps, and jumps gain power faster', s => { s.n++; s.jumps += 6; s.grow = .09; }]],
+      cast(s) {
+        const open = byDistance(near(G.x, G.y, s.range).filter(onScreen), G.x, G.y); if (!open.length) return false;
+        for (let i = 0; i < s.n; i++) {
+          let e = open[Math.min(open.length - 1, i * 3)]; if (e.dead) e = open.find(o => !o.dead); if (!e) break;
+          const pts = [[G.x, G.y - 16]], last = []; // it can come back to an enemy after four others, or after a pause if there are fewer
+          for (let j = 0; e && j <= s.jumps; j++) {
+            pts.push([e.x, e.y]); last.push(e); if (last.length > 4) last.shift();
+            const { x, y } = e; hit(e, s.dmg * (1 + s.grow * j), 'lightning', j % 2 === 0);
+            const l = near(x, y, 190).filter(o => !last.includes(o)); e = l.length ? byDistance(l, x, y)[Math.floor(Math.random() * Math.min(3, l.length))] : j % 2 || e.dead ? null : e;
+          }
+          G.bolts.push({ pts, life: .28 });
+        }
+      } },
+  },
+  ice: {
+    shatter: { name: 'Shatter', boss: 1.6, text: 'The frost ring stays, but frozen enemies break into flying shards when they die.',
+      from: s => { Object.assign(s, { dmg: 40, shards: 5, through: 0 }); },
+      ups: [['+3 shards', s => s.shards += 3], ['The ring reaches 25% farther and freezes 40% longer', s => { s.radius *= 1.25; s.freeze *= 1.4; }], ['A second ring follows each one, shards pierce, +50% damage', s => { s.echo = 1; s.through = 1; s.dmg *= 1.5; }]],
+      cast: s => cast.ice(s) },
+    cloak: { name: "Winter's cloak", boss: 2.4, text: 'No more rings. A cold storm follows you, slowing enemies until they freeze solid.',
+      from: s => { Object.assign(s, { dmg: 17, cd: 0, radius: 135, chill: 1.5, freeze: 1.6, brittle: 1 }); },
+      ups: [['The storm reaches 25% farther', s => s.radius *= 1.25], ['Enemies freeze twice as fast, +40% damage', s => { s.chill /= 2; s.dmg *= 1.4; }], ['Frozen enemies take double damage from the storm, +40% damage', s => { s.brittle = 2; s.dmg *= 1.4; }]],
+      tick(s, dt, m) {
+        const go = .35 * G.haste; if (!every(m, dt, go)) return;
+        for (const e of near(G.x, G.y, s.radius)) {
+          e.slow = Math.max(e.slow, .6); const cold = e.freeze > 0;
+          if (!cold && (e.cold = (e.cold || 0) + go * (e.big ? .4 : 1)) >= s.chill) { e.cold = 0; e.freeze = e.boss ? .25 : e.big ? .5 : s.freeze; bits(e.x, e.y, '#dff4ff', 5, 120); }
+          hit(e, s.dmg * (cold ? s.brittle : 1), 'ice');
+        }
+      }, low: true,
+      paint(c, s) {
+        disc(c, G.x, G.y, s.radius, '#8fd6ee', .15); ringAt(c, G.x, G.y, s.radius, '#bdf1ff', 3, .5); c.lineCap = 'round';
+        for (let i = 0; i < 6; i++) { const a = G.t * 1.3 + i * TAU / 6, r = s.radius * (.45 + .09 * i); c.globalAlpha = .3; c.strokeStyle = '#e8fbff'; c.lineWidth = 5; c.beginPath(); c.arc(G.x, G.y, r, a, a + .9); c.stroke(); }
+        for (let i = 0; i < 44; i++) { const a = i * 2.4 + G.t * (1 + i % 4 * .35), r = 24 + (i * 37 % 100) / 100 * (s.radius - 28); disc(c, G.x + Math.cos(a) * r, G.y + Math.sin(a) * r, 2 + i % 3 * .8, '#fff', .8); }
+      } },
+  },
+  arcane: {
+    blades: { name: 'Spellblades', boss: .8, text: 'Darts become glowing swords that float beside you and slash whatever gets near.',
+      from: s => { Object.assign(s, { dmg: 38, cd: 0, n: 3, reach: 165, size: 50, gap: .62 }); },
+      ups: [['+1 sword', s => s.n++], ['+60% damage', s => s.dmg *= 1.6], ['+2 swords, and slashes are 40% bigger', s => { s.n += 2; s.size *= 1.4; }]],
+      tick(s, dt, m, key = 'arcane', also) {
+        const S = m.swords ??= []; while (S.length < s.n) S.push({ x: G.x, y: G.y, a: 0, cool: rnd(.1, .6), cut: 0, sx: 0, sy: 0, sa: 0 });
+        S.forEach((w, i) => {
+          w.cut = Math.max(0, w.cut - dt); w.cool -= dt;
+          const a = G.t * 1.7 + i * TAU / S.length, busy = w.cut > .12, gx = busy ? w.sx : G.x + Math.cos(a) * 46, gy = busy ? w.sy : G.y - 8 + Math.sin(a) * 38, k = 1 - Math.exp(-(busy ? 26 : 11) * dt);
+          w.x += (gx - w.x) * k; w.y += (gy - w.y) * k; w.a = busy ? w.sa + (.3 - w.cut) * 16 - 1.4 : turnTo(w.a, a, 9 * dt);
+          if (w.cool > 0) return;
+          const l = near(G.x, G.y, s.reach), e = l.find(o => o.boss) || l[Math.floor(Math.random() * l.length)]; if (!e) { w.cool = .08; return; }
+          w.cool = s.gap * G.haste * rnd(.9, 1.1); w.cut = .3; w.sa = Math.atan2(e.y - w.y, e.x - w.x); w.sx = e.x - Math.cos(w.sa) * 22; w.sy = e.y - Math.sin(w.sa) * 22; w.r = s.size;
+          w.hx = e.x; w.hy = e.y; strike(e.x, e.y, s.size, s.dmg, key, also);
+        });
+      },
+      paint(c, s, m, cols = ['#8b2fc0', '#f3d4ff', '#dc7cff', 'arcane']) {
+        for (const w of m.swords || []) {
+          if (w.cut > 0) { const k = w.cut / .3; c.globalAlpha = k * .85; c.strokeStyle = cols[1]; c.lineCap = 'round'; c.lineWidth = 11 * k; c.beginPath(); c.arc(w.hx, w.hy, w.r * .8, w.sa - 1.4 + Math.PI, w.sa + 1.4 + Math.PI - 2.8 * k * .6); c.stroke(); c.strokeStyle = cols[2]; c.lineWidth = 4 * k; c.stroke(); c.globalAlpha = 1; }
+          stamp(GLOW[cols[3]], w.x, w.y, 62); drawSword(c, w.x, w.y, w.a, cols);
+        }
+      } },
+    mirror: { name: 'Mirror mage', boss: .5, text: 'A ghost copy of you appears and fires its own seeking darts.',
+      from: s => { Object.assign(s, { dmg: 27, n: 6, ghosts: 1, pierce: 1 }); },
+      ups: [['You and your ghost each fire 2 more darts', s => s.n += 2], ['+60% damage', s => s.dmg *= 1.6], ['A second ghost, and darts hit one more enemy', s => { s.ghosts++; s.pierce++; }]],
+      cast(s) { if (cast.arcane(s) === false) return false; for (const g of G.mem.arcane?.ghosts || []) { darts(g.x, g.y - 10, s); g.glow = .3; } },
+      tick(s, dt, m) {
+        const l = m.ghosts ??= []; while (l.length < s.ghosts) l.push({ x: G.x, y: G.y, glow: 0 });
+        l.forEach((g, i) => { const a = G.t * .5 + i * TAU / l.length, k = 1 - Math.exp(-3 * dt); g.x += (G.x + Math.cos(a) * 125 - g.x) * k; g.y += (G.y + Math.sin(a) * 95 - g.y) * k; g.glow = Math.max(0, g.glow - dt); });
+      },
+      paint(c, s, m) { for (const g of m.ghosts || []) { const y = g.y + 14 - Math.sin(G.t * 2.5 + g.x * .01) * 4; stamp(GLOW.arcane, g.x, y - 18, 90 + g.glow * 160); c.save(); c.globalAlpha = .62; c.translate(g.x, y); c.scale(G.face, 1); c.drawImage(ghostMage, -22, -52, 44, 55); c.restore(); c.globalAlpha = 1; } } },
+  },
+  wind: {
+    eye: { name: 'Eye of the storm', boss: 1.6, text: 'The whirlwind stays around you. Enemies spin around its edge while you stand safe inside.',
+      from: s => { Object.assign(s, { dmg: 15, cd: 0, n: 1, radius: 118, fling: 0 }); },
+      ups: [['The storm is 25% wider', s => s.radius *= 1.25], ['+60% damage', s => s.dmg *= 1.6], ['Every 3 seconds the storm flings enemies away, +50% damage', s => { s.fling = 1; s.dmg *= 1.5; }]],
+      tick(s, dt, m) {
+        const go = every(m, dt, .25 * G.haste), list = near(G.x, G.y, s.radius + 34); m.next = (m.next ?? 3) - dt; const fling = s.fling && m.next <= 0; if (m.next <= 0) m.next = 3;
+        for (const e of list) {
+          const dx = e.x - G.x, dy = e.y - G.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
+          if (!e.big) { const v = (e.type === 'brute' ? .55 : 1) * dt, out = d < s.radius - 6 ? 105 : 10; e.x += (ux * out - uy * 170) * v; e.y += (uy * out + ux * 170) * v; if (fling) { e.kx += ux * 620; e.ky += uy * 620; } }
+          if (go) hit(e, s.dmg, 'wind');
+        }
+        if (fling) popRing(G.x, G.y, s.radius + 60, '#7df0a6');
+      }, low: true,
+      paint(c, s) {
+        disc(c, G.x, G.y, s.radius + 14, '#7df0a6', .07); c.lineCap = 'round';
+        for (let i = 0; i < 16; i++) { const a = G.t * (4 + i % 3 * .6) + i * 1.9, r = s.radius - 20 + (i % 5) * 11; c.globalAlpha = .35 + .1 * (i % 4); c.strokeStyle = i % 2 ? '#7df0a6' : '#e8fff0'; c.lineWidth = 3 + i % 3; c.beginPath(); c.arc(G.x, G.y, r, a, a + 1.1); c.stroke(); } c.globalAlpha = 1;
+      } },
+    titan: { name: 'Titan tornado', boss: 1.4, text: 'Whirlwinds become one enormous tornado that swallows enemies and throws them at others.',
+      from: s => { Object.assign(s, { dmg: 17, cd: 5.2, n: 1, size: 112 * s.size / 57.2, life: 4.6, toss: .55 }); },
+      ups: [['The tornado is 25% bigger', s => s.size *= 1.25], ['Throws enemies twice as often, +40% damage', s => { s.toss /= 2; s.dmg *= 1.4; }], ['The tornado never stops, +50% damage', s => { s.life = 5.4; s.dmg *= 1.5; }]],
+      cast: s => cast.wind(s) },
+  },
+  dark: {
+    hole: { name: 'Black hole', text: 'No more shadows. A hole opens in the swarm, pulls enemies in and crushes them.',
+      from: s => { Object.assign(s, { dmg: 17, cd: 4.4, n: 1, radius: 135, life: 2.6 }); },
+      ups: [['Pulls from 30% farther away', s => s.radius *= 1.3], ['+60% damage', s => s.dmg *= 1.6], ['A second hole opens, +30% damage', s => { s.n++; s.dmg *= 1.3; }]],
+      cast(s) {
+        if (!crowd()) return false; const spots = [];
+        for (let i = 0; i < s.n; i++) {
+          let t = crowd(); for (let j = 0; j < 6 && t && spots.some(p => Math.hypot(p.x - t.x, p.y - t.y) < 150); j++) t = crowd(); if (!t) break; spots.push(t);
+          openHole(t.x, t.y, s, 'dark');
+        }
+      } },
+    drain: { name: 'Soul drain', text: 'No more shadows. Dark threads latch onto close enemies and drain their life into you.',
+      from: s => { Object.assign(s, { dmg: 44, cd: 0, n: 5, reach: 185, heal: .25, blast: 0 }); },
+      ups: [['+2 threads', s => s.n += 2], ['Threads reach 30% farther, +40% damage', s => { s.reach *= 1.3; s.dmg *= 1.4; }], ['+2 threads, +60% damage', s => { s.n += 2; s.dmg *= 1.6; }]],
+      tick(s, dt, m) {
+        const L = m.on = (m.on || []).filter(e => !e.dead && Math.hypot(e.x - G.x, e.y - G.y) < s.reach + e.r + 30); // a thread holds on until its enemy dies or gets away
+        if (L.length < s.n) for (const e of near(G.x, G.y, s.reach).filter(e => !L.includes(e)).sort((a, b) => !!b.big - !!a.big || Math.hypot(a.x - G.x, a.y - G.y) - Math.hypot(b.x - G.x, b.y - G.y)).slice(0, s.n - L.length)) L.push(e);
+        if (!cursed('leech')) G.hp = Math.min(G.maxHp, G.hp + Math.min(8, L.length) * s.heal * dt);
+        if (every(m, dt, .3 * G.haste)) for (const e of L) { e.slow = Math.max(e.slow, .4); hit(e, s.dmg, 'dark'); }
+      },
+      paint(c, s, m) {
+        c.lineCap = 'round';
+        (m.on || []).forEach((e, i) => {
+          const x = G.x, y = G.y - 10, dx = e.x - x, dy = e.y - y, d = Math.hypot(dx, dy) || 1, at = u => { const o = (10 + d * .07) * Math.sin(u * Math.PI) * Math.sin(u * 6.5 - G.t * 5 + i * 2.1); return [x + dx * u - dy / d * o, y + dy * u + dx / d * o]; }, P = Array.from({ length: 15 }, (_, j) => at(j / 14));
+          c.globalAlpha = .55; tube(c, P, u => 3 + 5 * u, [['#1d0f38', 1.5]]); c.globalAlpha = .95; tube(c, P, u => 1.2 + 2.6 * u, [['#9d7bff', 0], ['#dccfff', -.6, .3]]);
+          for (let j = 0; j < 2; j++) { const q = 1 - (G.t * 1.2 + i * .3 + j / 2) % 1, p = at(q); disc(c, p[0], p[1], 3 + 2.5 * q, '#ff8fa3', .95); } }); c.globalAlpha = 1;
+      } },
+  },
+  light: {
+    prism: { name: 'Prism', boss: 1.8, text: 'Rays bounce off enemies and split into more rays, filling the screen.',
+      from: s => { Object.assign(s, { dmg: 23, n: 2, width: 12, range: 520, bounce: 2 }); },
+      ups: [['Rays bounce once more', s => s.bounce++], ['+50% damage', s => s.dmg *= 1.5], ['+1 ray, and casts 25% faster', s => { s.n++; s.cd *= .75; }]],
+      cast(s) {
+        const list = shuffle(near(G.x, G.y, s.range).filter(onScreen)); if (!list.length) return false;
+        list.sort((a, b) => !!b.boss - !!a.boss); const lines = [], count = new Map();
+        const ray = (x, y, e, left) => {
+          lines.push([x, y, e.x, e.y, left]); const ex = e.x, ey = e.y, a = Math.atan2(ey - y, ex - x);
+          for (const o of inLine(x, y, a, Math.hypot(ex - x, ey - y) + 4, s.width)) if ((count.get(o) || 0) < 3) { count.set(o, (count.get(o) || 0) + 1); hit(o, s.dmg, 'light'); }
+          if (!left) return;
+          const next = shuffle(near(ex, ey, 260).filter(o => o !== e && onScreen(o) && Math.hypot(o.x - ex, o.y - ey) > 60)).slice(0, 2);
+          for (const o of next) ray(ex, ey, o, left - 1);
+        };
+        for (let i = 0; i < s.n; i++) ray(G.x, G.y, list[i % list.length], s.bounce);
+        thing({ x: G.x, y: G.y, life: .45, draw(c) { const k = this.life / .45; c.lineCap = 'round';
+          for (const [col, w, o] of [['#ffd76a', 2, .28], ['#fff3b8', 1.1, .6], ['#ffffff', .4, .95]]) { c.globalAlpha = o * k; c.strokeStyle = col; c.lineWidth = s.width * w * (.4 + .6 * k); c.beginPath(); for (const [x, y, u, v] of lines) { c.moveTo(x, y - 6); c.lineTo(u, v - 6); } c.stroke(); }
+          for (const [, , u, v, left] of lines) if (left) { const r = 9 * k + 3; c.globalAlpha = k; c.fillStyle = '#fff'; c.beginPath(); c.moveTo(u, v - 6 - r); c.lineTo(u + r * .8, v - 6); c.lineTo(u, v - 6 + r); c.lineTo(u - r * .8, v - 6); c.fill(); } c.globalAlpha = 1; } });
+      } },
+    lantern: { name: 'Guardian lanterns', text: 'Lanterns float around you, and each one shines its own rays.',
+      from: s => { Object.assign(s, { dmg: 42, cd: 0, n: 2, width: 14, range: 360, gap: 1.35 }); },
+      ups: [['+1 lantern', s => s.n++], ['+60% damage', s => s.dmg *= 1.6], ['+2 lanterns, and rays are 40% wider', s => { s.n += 2; s.width *= 1.4; }]],
+      tick(s, dt, m, key = 'light') {
+        const L = m.lamps ??= [], far = s.orbit || 74; while (L.length < s.n) L.push({ x: G.x, y: G.y, wait: .3 + L.length * .25, shine: 0, a: 0 });
+        L.forEach((l, i) => {
+          const a = G.t * .8 + i * TAU / L.length, k = 1 - Math.exp(-7 * dt); l.x += (G.x + Math.cos(a) * far - l.x) * k; l.y += (G.y - 14 + Math.sin(a) * far * .76 - l.y) * k; l.shine = Math.max(0, l.shine - dt);
+          if ((l.wait -= dt) > 0) return; const list = near(l.x, l.y, s.range).filter(onScreen); if (!list.length) { l.wait = .15; return; }
+          let best = -1; for (let j = 0; j < 6; j++) { const e = list[Math.floor(Math.random() * list.length)], b = Math.atan2(e.y - l.y, e.x - l.x), n = inLine(l.x, l.y, b, s.range, s.width).reduce((q, o) => q + (o.boss ? 30 : o.big ? 5 : 1), 0); if (n > best) { best = n; l.a = b; } }
+          l.wait = s.gap * G.haste; l.shine = .3; l.sx = l.x; l.sy = l.y; for (const e of inLine(l.x, l.y, l.a, s.range, s.width)) hit(e, s.dmg, key);
+        });
+      },
+      paint(c, s, m) {
+        c.lineCap = 'round';
+        for (const l of m.lamps || []) {
+          if (l.shine > 0) { const k = l.shine / .3; for (const [col, w, o] of [['#ffd76a', 2.3, .3], ['#fff3b8', 1.4, .6], ['#ffffff', .6, .95]]) { c.globalAlpha = o * k; c.strokeStyle = col; c.lineWidth = s.width * w * (.4 + .6 * k); c.beginPath(); c.moveTo(l.sx, l.sy); c.lineTo(l.sx + Math.cos(l.a) * s.range, l.sy + Math.sin(l.a) * s.range); c.stroke(); } }
+          c.globalAlpha = 1; drawLamp(c, l.x, l.y, l.shine);
+        }
+      } },
+  },
+  plant: {
+    trap: { name: 'Flytraps', boss: .3, text: 'Flowers become Venus flytraps that bite hard and swallow small enemies whole.',
+      from: s => { Object.assign(s, { dmg: 40, cd: 3.4, n: 2, radius: 105, life: 7, chew: .95 }); },
+      ups: [['+1 flytrap', s => s.n++], ['Flytraps chew 40% faster, +40% damage', s => { s.chew *= .6; s.dmg *= 1.4; }], ['+1 flytrap, bites reach 35% farther, +60% damage', s => { s.n++; s.radius *= 1.35; s.dmg *= 1.6; }]],
+      cast(s) {
+        if (!near(G.x, G.y, 420).some(onScreen)) return false;
+        for (let i = 0; i < s.n; i++) { const t = crowd(330) || crowd(); if (!t) return; const a = rnd(0, TAU);
+          thing({ x: t.x + Math.cos(a) * 30, y: t.y + Math.sin(a) * 30, life: s.life, wait: .35, bite: 0, side: 1, hx: 0, hy: 0, seed: a,
+            up(dt) {
+              this.bite = Math.max(0, this.bite - dt); if ((this.wait -= dt) > 0) return;
+              const l = near(this.x, this.y, s.radius), e = l.find(o => o.big) || byDistance(l, this.x, this.y)[0]; if (!e) { this.wait = .1; return; }
+              this.wait = s.chew * G.haste; this.bite = .3; this.hx = e.x - this.x; this.hy = e.y - this.y; this.side = Math.sign(this.hx) || 1; bits(e.x, e.y, '#e0506e', 6, 150);
+              const small = !e.big && e.type !== 'brute', { x, y } = e; if (small) hit(e, e.hp * 20 / Math.min(1, G.power), 'plant', false); else hit(e, s.dmg * 2.5, 'plant'); strike(x, y, 48 * G.area, s.dmg, 'plant');
+            },
+            draw(c) {
+              const k = Math.min(1, (s.life - this.life) * 4, this.life * 3), b = this.bite / .3, lunge = Math.sin(b * Math.PI), chew = this.wait < s.chew - .3 && this.wait > .12 ? .06 + .07 * Math.abs(Math.sin(G.t * 13)) : 0, { x, y } = this;
+              const hx = x + this.side * 8 + Math.sin(G.t * 2 + this.seed) * 4 + (this.hx - this.side * 8) * lunge * .8, hy = y - 38 * k + (this.hy + 38) * lunge * .8, open = b > .5 ? .75 : chew || (b > 0 ? .05 : .6);
+              flytrap(c, x, y, k, this.side, hx, hy, open);
+            } });
+        }
+      } },
+    vines: { name: 'Vine arms', boss: .65, text: 'No more plants. Vine arms grow from you and whip enemies that get close.',
+      from: s => { Object.assign(s, { dmg: 36, cd: 0, n: 4, reach: 165, blast: 46, gap: .75, shove: 0 }); },
+      ups: [['+2 vine arms', s => s.n += 2], ['Vines reach 30% farther, +40% damage', s => { s.reach *= 1.3; s.dmg *= 1.4; }], ['+2 vine arms, and whips knock enemies back, +30% damage', s => { s.n += 2; s.shove = 330; s.dmg *= 1.3; }]],
+      tick(s, dt, m) {
+        const A = m.arms ??= []; while (A.length < s.n) A.push({ wait: rnd(.1, .7), whip: 0, x: 0, y: 0 });
+        A.forEach((v, i) => {
+          v.whip = Math.max(0, v.whip - dt); flow(v, dt, v.whip > .14 ? reachPose(i, v.x, v.y, 120, 60 * (v.whip - .14)) : restPose(i, A.length, 112), v.whip > .14 ? 34 : 9); if ((v.wait -= dt) > 0) return;
+          const l = near(G.x, G.y, s.reach), e = l.find(o => o.boss) || byDistance(l, G.x, G.y)[Math.floor(Math.random() * Math.min(8, l.length))]; if (!e) { v.wait = .08; return; }
+          v.wait = s.gap * G.haste * rnd(.9, 1.1); v.whip = .4; v.x = e.x; v.y = e.y; bits(e.x, e.y, '#b4dc3c', 3, 130);
+          strike(e.x, e.y, s.blast, s.dmg, 'plant', o => { if (!o.big) { o.root = Math.max(o.root || 0, .35); if (s.shove) { const a = angleTo(o); o.kx += Math.cos(a) * s.shove; o.ky += Math.sin(a) * s.shove; } } });
+        });
+      },
+      back(c, s, m) { (m.arms || []).forEach((v, i) => v.joints && vineArm(c, v.joints, true, i)); },
+      paint(c, s, m) {
+        (m.arms || []).forEach((v, i) => {
+          if (!v.joints) return; vineArm(c, v.joints, false, i);
+          if (v.whip > .1) { const k = (v.whip - .1) / .3, a = Math.atan2(v.y - G.y, v.x - G.x), R = s.blast * (1.15 - k * .45); c.lineCap = 'round'; for (const [col, w] of [['#4f7a1a', 9], ['#e4f7a0', 4]]) { c.globalAlpha = k; c.strokeStyle = col; c.lineWidth = w * k; c.beginPath(); c.arc(v.x, v.y, R, a - 1.1, a + 1.1); c.stroke(); } c.globalAlpha = 1; }
+        });
+      } },
+  },
+};
+const splitOf = key => { const s = G.spells[key]; return s?.split ? SPLITS[key][s.split] : null; };
+const nameOf = key => splitOf(key)?.name || SPELLS[key].name;
+// Small helpers the splits share
+const angleTo = e => Math.atan2(e.y - G.y, e.x - G.x);
+const gapTo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+const turnTo = (a, b, most) => a + clamp(gapTo(a, b), -most, most);
+const inLine = (x, y, a, length, width) => { const p = Math.cos(a), q = Math.sin(a); return near(x, y, length).filter(e => { const dx = e.x - x, dy = e.y - y; return dx * p + dy * q > -e.r && Math.abs(dx * q - dy * p) < e.r + width; }); };
+const ringAt = (c, x, y, r, color, width, a = 1) => { c.globalAlpha = a; c.strokeStyle = color; c.lineWidth = width; c.beginPath(); c.arc(x, y, Math.max(0, r), 0, TAU); c.stroke(); c.globalAlpha = 1; };
+const popRing = (x, y, r, color) => thing({ x, y, life: .28, draw(c) { const k = this.life / .28; disc(c, x, y, r * (1 - k * .5), color, .3 * k); ringAt(c, x, y, r * (1 - k * .5), color, 6 * k + 1, k); } });
+const openHole = (x, y, s, key) => {
+  thing({ x, y, life: s.life, low: true,
+    up(dt) { const go = every(this, dt, .25); for (const e of near(this.x, this.y, s.radius)) { const dx = this.x - e.x, dy = this.y - e.y; if (!e.big) { const v = (e.type === 'brute' ? .6 : 1) * dt; e.slow = Math.max(e.slow, .2); e.x += (dx * 2.6 - dy * 2) * v; e.y += (dy * 2.6 + dx * 2) * v; } if (go) hit(e, s.dmg, key); } },
+    end() { strike(this.x, this.y, s.radius * .6, s.dmg * 4, key); popRing(this.x, this.y, s.radius * .7, '#9d7bff'); bits(this.x, this.y, '#9d7bff', 14, 300); },
+    draw(c) { const k = Math.min(1, this.life * 5, (s.life - this.life) * 4), r = s.radius * .3 * k; disc(c, this.x, this.y, s.radius * k, '#2a1458', .3);
+      c.lineCap = 'round'; for (let i = 0; i < 10; i++) { const q = 1 - (G.t * .9 + i / 10) % 1, a = i * 2.2 + (1 - q) * 5 + G.t; c.globalAlpha = (1 - q) * k * .9; c.strokeStyle = i % 2 ? '#9d7bff' : '#d9ccff'; c.lineWidth = 3.5; c.beginPath(); c.arc(this.x, this.y, r + q * (s.radius - r), a, a + .8); c.stroke(); }
+      disc(c, this.x, this.y, r + 6, '#9d7bff', .9); disc(c, this.x, this.y, r, '#05020c'); } });
+};
+const drawSword = (c, x, y, a, cols, alpha = 1) => {
+  c.save(); c.globalAlpha = alpha; c.translate(x, y); c.rotate(a);
+  c.fillStyle = cols[0]; c.beginPath(); c.moveTo(-8, -6); c.lineTo(24, -5); c.lineTo(38, 0); c.lineTo(24, 5); c.lineTo(-8, 6); c.fill(); c.fillStyle = cols[1]; c.beginPath(); c.moveTo(-8, -3); c.lineTo(24, -2.5); c.lineTo(34, 0); c.lineTo(-8, 0); c.fill();
+  c.fillStyle = '#ffd76a'; c.fillRect(-12, -11, 5, 22); c.fillRect(-23, -2.5, 12, 5); c.restore();
+};
+const drawLamp = (c, x, y, shine = 0, [frame, light] = ['#8a5f1c', '#fff3b8'], glow = GLOW.light) => {
+  stamp(glow, x, y, 78 + shine * 90); c.strokeStyle = frame; c.lineWidth = 3; c.beginPath(); c.arc(x, y - 14, 5, Math.PI, 0); c.stroke();
+  c.fillStyle = frame; c.fillRect(x - 9, y - 14, 18, 5); c.fillRect(x - 9, y + 9, 18, 5); c.fillStyle = light; c.fillRect(x - 7, y - 9, 14, 18); c.fillStyle = frame; c.fillRect(x - 1, y - 9, 2, 18);
+};
+// A limb is a row of joints that chase where they should be. The far joints chase more slowly, so the limb trails and whips.
+const JOINTS = 15;
+const flow = (v, dt, want, stiff = 30) => {
+  const P = v.joints ??= Array.from({ length: JOINTS + 1 }, () => [G.x, G.y - 10]);
+  for (let j = 0; j <= JOINTS; j++) { const u = j / JOINTS, [x, y] = want(u, j), k = j ? 1 - Math.exp(-(stiff + 60 * (1 - u) ** 2) * dt) : 1; P[j][0] += (x - P[j][0]) * k; P[j][1] += (y - P[j][1]) * k; }
+};
+// Resting limbs fan out behind the mage's shoulders and sway, with the tip curling
+const restPose = (i, n, len) => {
+  const side = i % 2 ? 1 : -1, rank = (i >> 1) / Math.max(1, Math.ceil(n / 2) - 1), up = .45 + rank * 1.35, step = len / JOINTS; let x = G.x + side * 5, y = G.y - 12;
+  return u => { if (u) { const a = up + .75 * Math.sin(u * 3.4) - 3.1 * u ** 3 + (.12 + .55 * u) * Math.sin(G.t * 2.3 + i * 1.9 - u * 4.2); x += side * Math.sin(a) * step; y -= Math.cos(a) * step; } return [x, y]; };
+};
+// Reaching limbs snake towards a point. Slack becomes an S-bend, never a plain arc.
+const reachPose = (i, tx, ty, len, wild) => {
+  const x = G.x + (i % 2 ? 5 : -5), y = G.y - 12, dx = tx - x, dy = ty - y, d = Math.hypot(dx, dy) || 1, sway = Math.min(d * .24, 7 + wild + Math.sqrt(Math.max(0, len * len - d * d)) * .2), side = i % 2 ? 1 : -1;
+  return u => { const o = side * sway * Math.sin(u * Math.PI) * Math.sin(u * 5.6 - G.t * 6 + i); return [x + dx * u - dy / d * o, y + dy * u + dx / d * o]; };
+};
+// Draws a tapered tube along points. thick gives half the width at 0 to 1 along it, and each layer is [color, extra width, sideways shift].
+const tube = (c, P, thick, layers, from = 0, to = P.length - 1) => {
+  const last = P.length - 1, N = []; for (let j = from; j <= to; j++) { const a = P[Math.max(0, j - 1)], b = P[Math.min(last, j + 1)], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1; N.push([-dy / d, dx / d, thick(j / last)]); }
+  const smooth = pts => { for (let j = 1; j < pts.length - 1; j++) c.quadraticCurveTo(pts[j][0], pts[j][1], (pts[j][0] + pts[j + 1][0]) / 2, (pts[j][1] + pts[j + 1][1]) / 2); c.lineTo(...pts.at(-1)); };
+  for (const [color, extra, shift = 0] of layers) {
+    const edge = s => N.map(([nx, ny, w], j) => { const q = Math.max(.4, w * (1 - Math.abs(shift)) + extra) * s + w * shift; return [P[from + j][0] + nx * q, P[from + j][1] + ny * q]; }), A = edge(1), B = edge(-1).reverse(), e = P[to];
+    c.fillStyle = color; c.beginPath(); c.moveTo(...A[0]); smooth(A); c.lineTo(...B[0]); smooth(B); c.closePath(); c.fill();
+    if (to === last) { c.beginPath(); c.arc(e[0] + N.at(-1)[0] * N.at(-1)[2] * shift, e[1] + N.at(-1)[1] * N.at(-1)[2] * shift, Math.max(.4, N.at(-1)[2] * (1 - Math.abs(shift)) + extra), 0, TAU); c.fill(); }
+  }
+};
+const leaf = (c, x, y, a, size, color, vein) => { const p = Math.cos(a) * size, q = Math.sin(a) * size; c.fillStyle = color; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + p * .5 - q * .5, y + q * .5 + p * .5, x + p, y + q); c.quadraticCurveTo(x + p * .5 + q * .5, y + q * .5 - p * .5, x, y); c.fill(); c.strokeStyle = vein; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x, y); c.lineTo(x + p * .75, y + q * .75); c.stroke(); };
+// Everything up to the last joint that crosses the mage is drawn behind them, so an arm never covers their face
+const shoulder = P => { let j = JOINTS - 2; while (j > 4 && Math.hypot(P[j][0] - G.x, (P[j][1] - G.y + 10) * .8) > 27) j--; return j; };
+const vineArm = (c, P, back, i) => {
+  const cut = shoulder(P), [from, to] = back ? [0, cut] : [cut - 1, JOINTS], thick = u => 7.5 * (1 - u) ** .8 + 1.7;
+  if (!back) for (const [j, s] of [[5, 1], [7, -1], [10, 1], [12, -1]]) if (j > cut) { const a = Math.atan2(P[j + 1][1] - P[j - 1][1], P[j + 1][0] - P[j - 1][0]); leaf(c, P[j][0], P[j][1], a + s * (1 + .2 * Math.sin(G.t * 4 + i + j)), 24 - j * .6, s > 0 ? '#8fc43a' : '#6d9c28', '#3f6417'); }
+  tube(c, P, thick, [['#24390f', 2], ['#5f8f22', 0], ['#a5d048', 0, .55]], from, to);
+};
+// x, y is the root, hx, hy the head and open how wide the jaws are
+const flytrap = (c, x, y, k, side, hx, hy, open, cols = ['#8fbf2e', '#6fa327', '#e0506e'], tilt = 0) => {
+  c.fillStyle = '#0005'; c.beginPath(); c.ellipse(x, y + 5, 24 * k, 8 * k, 0, 0, TAU); c.fill(); c.lineCap = 'round';
+  for (const d of [-1, 1]) { c.fillStyle = d < 0 ? '#4b7a1c' : '#6fa327'; c.beginPath(); c.moveTo(x, y + 3); c.quadraticCurveTo(x + d * 12 * k, y - 20 * k, x + d * 32 * k, y - 8 * k); c.quadraticCurveTo(x + d * 18 * k, y + 6, x, y + 3); c.fill(); }
+  for (const [col, w] of [['#2f4d12', 10], ['#6fa327', 6]]) { c.strokeStyle = col; c.lineWidth = w * k; c.beginPath(); c.moveTo(x, y + 2); c.quadraticCurveTo(x - side * 14, y - 24 * k, hx, hy); c.stroke(); }
+  c.save(); c.translate(hx, hy); c.scale(side * k * 1.15, k * 1.15); c.rotate(tilt);
+  for (const d of [-1, 1]) { c.save(); c.translate(-14, 0); c.rotate(d * open); c.fillStyle = d < 0 ? cols[0] : cols[1]; c.beginPath(); c.ellipse(20, d * 6, 23, 12, 0, 0, TAU); c.fill(); c.fillStyle = cols[2]; c.beginPath(); c.ellipse(21, d * 3, 18, 6.500, 0, 0, TAU); c.fill(); c.fillStyle = '#fff6d8'; for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(6 + i * 8, d * 1); c.lineTo(12 + i * 8, d * 1); c.lineTo(10 + i * 8, -d * 8); c.fill(); } c.restore(); }
+  c.restore();
+};
+// Shatter: a frozen enemy that dies breaks into shards that fly at whatever is around it
+const shatter = (x, y, s, key = 'ice') => {
+  if (G.things.length > 160) return; bits(x, y, '#e8fbff', 5, 200); const o = rnd(0, TAU);
+  for (let i = 0; i < s.shards; i++) { const a = o + i * TAU / s.shards, p = Math.cos(a), q = Math.sin(a), hits = new Set(); let left = s.through;
+    thing({ x, y, life: .42, up(dt) { this.x += p * 470 * dt; this.y += q * 470 * dt; for (const e of near(this.x, this.y, 9)) { if (hits.has(e)) continue; hits.add(e); hit(e, s.dmg * .55, key); if (left-- <= 0) { this.life = 0; break; } } },
+      draw(c) { c.save(); c.translate(this.x, this.y); c.rotate(a); c.fillStyle = '#5fb8dc'; c.beginPath(); c.moveTo(-12, -5); c.lineTo(13, 0); c.lineTo(-12, 5); c.fill(); c.fillStyle = '#f2fdff'; c.beginPath(); c.moveTo(-12, -5); c.lineTo(13, 0); c.lineTo(-9, 0); c.fill(); c.restore(); } });
+  }
+};
+
 const thing = o => { G.things.push(o); return o; };
 const strike = (x, y, r, dmg, key, also) => { for (const e of near(x, y, r)) { also?.(e); hit(e, dmg, key); } };
 const crowd = (range = 420) => {
@@ -534,127 +1075,221 @@ const zap = (x, y, e) => G.bolts.length < 60 && G.bolts.push({ pts: [[x, y], [e.
 const disc = (c, x, y, r, fill, a = 1) => { c.globalAlpha = a; c.fillStyle = fill; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.globalAlpha = 1; };
 const every = (o, dt, gap) => { o.tick = (o.tick ?? 0) - dt; if (o.tick > 0) return false; o.tick = gap; return true; };
 
+/* ---------- Combos: each needs the right split of two different magics, both at max level ---------- */
+// The key names the two splits. cast works like a spell, tick runs all the time (m is its memory) and paint draws a tick combo.
+const HOME = Object.fromEntries(KEYS.flatMap(k => Object.keys(SPLITS[k]).map(v => [v, k])));
+const partsOf = key => key.split('+').map(v => HOME[v] || v); // the magics behind a spell or combo
+const splitName = v => SPLITS[HOME[v]][v].name;
+// Pieces the combos share
+const scorch = (e, dmg, key) => { e.burn = 2.5; e.burnDmg = dmg; e.burnKey = key; };
+const roam = (o, dt, speed) => { // drift after the biggest crowd
+  if ((o.aim = (o.aim || 0) - dt) <= 0 || !o.to || o.to.dead) { o.aim = 1.2; o.to = crowd(); }
+  const g = o.to || G, d = Math.hypot(g.x - o.x, g.y - o.y) || 1, v = Math.min(d, (Math.hypot(G.x - o.x, G.y - o.y) > 560 ? 600 : speed) * dt); o.x += (g.x - o.x) / d * v; o.y += (g.y - o.y) / d * v;
+};
+const swirl = (e, x, y, pull, spin, dt) => { if (e.big) return; const dx = x - e.x, dy = y - e.y, d = Math.hypot(dx, dy) || 1, v = (e.type === 'brute' ? .55 : 1) * dt; e.slow = Math.max(e.slow, .2); e.x += (dx / d * pull * Math.min(1, d / 40) - dy / d * spin) * v; e.y += (dy / d * pull * Math.min(1, d / 40) + dx / d * spin) * v; };
+const funnel = (c, x, y, w, cols, alpha = 1) => { // a tornado
+  const h = w * 1.6, n = 10; c.lineCap = 'round'; c.fillStyle = '#0005'; c.beginPath(); c.ellipse(x, y + w * .25, w * .8, w * .28, 0, 0, TAU); c.fill();
+  for (let i = 0; i < n; i++) { const q = i / (n - 1), W = w * (.2 + .8 * q ** 1.5), a = G.t * (11 - q * 4) + i * 1.7; c.globalAlpha = alpha * (.55 + .35 * q); c.strokeStyle = cols[i % cols.length]; c.lineWidth = 4 + 7 * q; c.beginPath(); c.ellipse(x + Math.sin(G.t * 4 + q * 4) * w * .1, y + w * .25 - h * q, W, W * .3, 0, a, a + 4.3); c.stroke(); } c.globalAlpha = 1;
+};
+const leechArm = (c, v, back) => {
+  const P = v.joints, cut = shoulder(P), [from, to] = back ? [0, cut] : [cut - 1, JOINTS], beat = G.t * 1.5 % .5; // swallowed life bulges down the arm
+  const gulp = u => v.on ? Math.max(0, 1 - Math.abs((1 - u + 1) % .5 - beat) * 11) : 0, thick = u => 7.5 * (1 - u) ** .7 + 2.6 + 4 * gulp(u) * Math.sin(u * Math.PI);
+  tube(c, P, thick, [['#1f0c33', 2.2], ['#6b3594', 0], ['#a868c9', 0, .55]], from, to); if (back) return;
+  for (let j = 5; j < JOINTS - 1; j += 2) if (j >= cut) { const u = j / JOINTS, g = gulp(u), dx = P[j + 1][0] - P[j - 1][0], dy = P[j + 1][1] - P[j - 1][1], d = Math.hypot(dx, dy) || 1, w = thick(u) * .45; disc(c, P[j][0] + dy / d * w, P[j][1] - dx / d * w, 1.6 + 1.4 * (1 - u) + g * 1.5, g > .2 ? '#ff9fb4' : '#cfe07a'); }
+  const [x, y] = P[JOINTS], a = Math.atan2(y - P[JOINTS - 2][1], x - P[JOINTS - 2][0]), open = v.on ? .95 + .12 * Math.sin(G.t * 16) : v.e ? 1.15 : .4; // petals that open into a mouth
+  for (const s of [-1, 1, -.4, .4]) leaf(c, x, y, a + s * open, 15, Math.abs(s) === 1 ? '#8fc43a' : '#c9e06a', '#4b7318'); disc(c, x, y, 4.5, '#ff6f91');
+};
+const FUSE_MAX = 5;
 const FUSE = {
-  'water+earth': { name: 'Gravemire', color: '#c8b27a', dmg: 47, boss: 1.4, cd: 5, text: 'The ground swallows a crowd, dragging enemies in and crushing them.', up: '+20% damage and a wider pit',
-    cast(f, key) {
-      const t = crowd(); if (!t) return false;
-      thing({ x: t.x, y: t.y, life: 3.6, r: (95 + f.level * 18) * G.area, low: true,
-        up(dt) { const tick = every(this, dt, .3); for (const e of near(this.x, this.y, this.r)) { e.slow = .3; if (!e.boss) { e.x += (this.x - e.x) * 1.7 * dt; e.y += (this.y - e.y) * 1.7 * dt; } if (tick) hit(e, f.dmg, key); } },
-        draw(c) { const a = Math.min(1, this.life); disc(c, this.x, this.y, this.r, '#6b5a35', a * .75); c.globalAlpha = a; c.strokeStyle = '#c8b27a'; c.lineWidth = 4; for (let i = 0; i < 3; i++) { const q = 1 - (G.t * .7 + i / 3) % 1; c.beginPath(); c.arc(this.x, this.y, this.r * q, G.t * 3 + i, G.t * 3 + i + 4.4); c.stroke(); } c.globalAlpha = 1; } });
-    } },
-  'water+fire': { name: 'Scaldspire', color: '#e6f3f5', dmg: 185, boss: 1.4, cd: 2.6, text: 'Scalding geysers erupt under enemies and blind them, so they stumble about.', up: '+20% damage and another geyser',
-    cast(f, key) {
-      const list = near(G.x, G.y, 420).filter(onScreen); if (!list.length) return false;
-      for (let i = 0; i < 2 + f.level; i++) { const t = list[Math.floor(Math.random() * list.length)];
-        thing({ x: t.x, y: t.y, life: .95, r: 62 * G.area,
-          up() { if (!this.done && this.life < .6) { this.done = true; strike(this.x, this.y, this.r, f.dmg, key, e => { if (!e.boss) e.blind = 2.2; }); bits(this.x, this.y, '#e6f3f5', 8, 200); } },
-          draw(c) { if (!this.done) { disc(c, this.x, this.y, this.r * .6, '#9fd8ff', .35); return; } const k = this.life / .6, h = 120 * Math.sin(Math.min(1, (1 - k) * 2.2) * Math.PI / 2) * Math.min(1, k * 3); c.globalAlpha = Math.min(1, k * 2) * .85; c.fillStyle = '#8fd0ee'; c.beginPath(); c.moveTo(this.x - 20, this.y); c.quadraticCurveTo(this.x - 8, this.y - h * .5, this.x - 26, this.y - h); c.lineTo(this.x + 26, this.y - h); c.quadraticCurveTo(this.x + 8, this.y - h * .5, this.x + 20, this.y); c.fill(); c.fillStyle = '#fff'; for (const o of [-20, 0, 20]) { c.beginPath(); c.arc(this.x + o, this.y - h, 17, 0, TAU); c.fill(); } c.strokeStyle = '#e6f3f5'; c.lineWidth = 4; c.beginPath(); c.ellipse(this.x, this.y, this.r * (1 - k * .5), this.r * (1 - k * .5) * .5, 0, 0, TAU); c.stroke(); c.globalAlpha = 1; } }); }
-    } },
-  'water+lightning': { name: 'Thunderhead', color: '#8fb4e8', dmg: 110, boss: 1, pet: true, text: 'A thundercloud drifts after the biggest crowd, striking without pause.', up: '+20% damage and faster strikes',
+  'torrent+chain': { name: 'Thunderhead', color: '#8fb4e8', dmg: 215, boss: 1, pet: true, text: 'A storm cloud hunts the biggest crowd and strikes without stopping.', up: '+20% damage and faster strikes',
     cast(f, key) {
       thing({ x: G.x, y: G.y, life: Infinity, aim: 0,
         up(dt) { const F = G.fus[key]; if ((this.aim -= dt) <= 0 || !this.to || this.to.dead) { this.to = crowd(); this.aim = 1.5; }
           const g = this.to || G, d = Math.hypot(g.x - this.x, g.y - this.y) || 1, v = Math.min(d, (d > 500 ? 600 : 170) * dt); this.x += (g.x - this.x) / d * v; this.y += (g.y - this.y) / d * v;
-          if (every(this, dt, .42 * G.haste / (1 + F.level * .15))) { const l = near(this.x, this.y, 120 * G.area); if (l.length) { const e = l[Math.floor(Math.random() * l.length)]; zap(this.x, this.y - 95, e); strike(e.x, e.y, 34 * G.area, F.dmg, key); } } },
+          if (every(this, dt, .42 * G.haste / (1 + F.level * .15))) { const l = near(this.x, this.y, 120 * G.area); if (l.length) { const e = l[Math.floor(Math.random() * l.length)]; zap(this.x, this.y - 95, e); strike(e.x, e.y, 48 * G.area, F.dmg, key); } } },
         draw(c) { c.globalAlpha = .3; c.fillStyle = '#000'; c.beginPath(); c.ellipse(this.x, this.y, 60, 20, 0, 0, TAU); c.fill(); const y = this.y - 105 + Math.sin(G.t * 2) * 4; for (const [col, o] of [['#4b5d7a', 6], ['#8fa6c9', 0]]) for (const [a, b, r] of [[-36, 6, 20], [-12, -8, 26], [16, -5, 24], [38, 7, 18]]) disc(c, this.x + a, y + b + o, r, col, .92); } });
     } },
-  'water+ice': { name: 'Whitefall', color: '#a9dcff', dmg: 100, boss: 1, cd: 7, text: 'Hail pounds the whole screen, chilling whatever it hits.', up: '+20% damage and thicker hail',
-    cast(f, key) {
-      if (!near(G.x, G.y, 420).length) return false;
-      thing({ x: G.x, y: G.y, life: 3.2, up(dt) { if (!every(this, dt, .085 / (1 + f.level * .2))) return;
-        const l = near(G.x, G.y, 420).filter(onScreen), t = l.length && Math.random() < .6 ? l[Math.floor(Math.random() * l.length)] : { x: G.x + rnd(-.5, .5) * view.w, y: G.y + rnd(-.5, .5) * view.h };
-        thing({ x: t.x, y: t.y, life: .32, end() { strike(this.x, this.y, 36 * G.area, f.dmg, key, e => e.slow = 1.5); bits(this.x, this.y, '#dff4ff', 3, 120); },
-          draw(c) { const h = this.life * 900; c.globalAlpha = .8; c.strokeStyle = '#a9dcff'; c.lineWidth = 3; c.beginPath(); c.moveTo(this.x + h * .25, this.y - h); c.lineTo(this.x + h * .25 + 9, this.y - h - 34); c.stroke(); disc(c, this.x + h * .25, this.y - h, 8, '#eefaff'); } }); }, draw() {} });
-    } },
-  'water+arcane': { name: 'Tidewyrm', color: '#57d6d0', dmg: 100, boss: 1.4, pet: true, text: 'A water serpent hunts beside you, tearing through anything in its path.', up: '+20% damage and a longer serpent',
-    cast(f, key) {
-      thing({ x: G.x, y: G.y, life: Infinity, a: 0, body: [], aim: 0,
-        up(dt) { const F = G.fus[key]; if ((this.aim -= dt) <= 0 || !this.to || this.to.dead) { this.aim = 1; const l = near(G.x, G.y, 330); this.to = l.find(e => e.boss) || l[Math.floor(Math.random() * l.length)]; }
-          const g = this.to || G, far = Math.hypot(G.x - this.x, G.y - this.y) > 700; if (far) { this.x = G.x; this.y = G.y; this.body = []; }
-          let d = Math.atan2(g.y - this.y, g.x - this.x) - this.a; d = Math.atan2(Math.sin(d), Math.cos(d)); this.a += clamp(d, -5.5 * dt, 5.5 * dt);
-          this.x += Math.cos(this.a) * 310 * dt; this.y += Math.sin(this.a) * 310 * dt; this.body.unshift([this.x, this.y]); this.body.length = Math.min(this.body.length, 26 + F.level * 12);
-          if (every(this, dt, .1)) for (let i = 0; i < this.body.length; i += 6) for (const e of near(...this.body[i], 16 * G.area)) if (!(e.snake > G.t)) { e.snake = G.t + .5 * G.haste; hit(e, F.dmg, key); } },
-        draw(c) { const n = this.body.length; for (let i = n - 1; i > 0; i -= 2) { const [x, y] = this.body[i]; disc(c, x, y, 5 + 11 * (1 - i / n), i % 4 > 1 ? '#2a9fae' : '#57d6d0', .9); } disc(c, this.x, this.y, 18, '#57d6d0'); const p = [Math.cos(this.a), Math.sin(this.a)]; for (const s of [-1, 1]) { const x = this.x + p[0] * 8 - p[1] * 8 * s, y = this.y + p[1] * 8 + p[0] * 8 * s; disc(c, x, y, 5, '#fff'); disc(c, x + p[0] * 2, y + p[1] * 2, 2.5, '#0a2a30'); } } });
-    } },
-  'earth+fire': { name: 'Worldbreaker', color: '#ff9a4d', dmg: 330, boss: 2.2, cd: 4.2, text: 'A burning mountain drops on the biggest crowd and leaves the ground ablaze.', up: '+20% damage and a bigger impact',
+  'hole+prism': { name: 'Eclipse', color: '#ffcf6b', dmg: 80, boss: 1.6, cd: 5, text: 'A dark sun pulls enemies in, then bursts into rays.', up: '+20% damage and two more rays',
     cast(f, key) {
       const t = crowd(); if (!t) return false;
-      thing({ x: t.x, y: t.y, life: .75, r: (105 + f.level * 20) * G.area,
-        up() { if (this.to) return; this.to = t; }, end() { G.blasts.push({ x: this.x, y: this.y, r: this.r, life: .4 }); if (!calm) G.shake = Math.max(G.shake, 5); bits(this.x, this.y, '#ffb35c', 22, 320); strike(this.x, this.y, this.r, f.dmg, key, e => { e.burn = 2.5; e.burnDmg = f.dmg * .12; }); G.pools.push({ x: this.x, y: this.y, r: this.r * .8, life: 3, tick: 0, dmg: f.dmg * .14, key }); },
-        draw(c) { const h = this.life * 900; disc(c, this.x, this.y, this.r * (1 - this.life * .8), '#000', .35); const x = this.x + h * .5, y = this.y - h; stamp(GLOW.fire, x, y, 170); stamp(GLOW.fire, x + 30, y - 60, 120); c.save(); c.translate(x, y); c.rotate(G.t * 5); stampAt(rock, 74); c.restore(); } });
+      const R = 175 * G.area, n = 8 + f.level * 2, full = 2.4, turn = rnd(0, TAU);
+      thing({ x: t.x, y: t.y, life: full, low: true,
+        up(dt) { const go = every(this, dt, .25); for (const e of near(this.x, this.y, R)) { swirl(e, this.x, this.y, 230, 110, dt); if (go) hit(e, f.dmg, key); } },
+        end() {
+          const { x, y } = this, L = 430; if (!calm) G.shake = Math.max(G.shake, 4); bits(x, y, '#ffe9a8', 26, 380);
+          for (let i = 0; i < n; i++) for (const e of inLine(x, y, turn + i * TAU / n, L, 15)) hit(e, f.dmg * 3, key);
+          thing({ x, y, life: .5, draw(c) { const k = this.life / .5; c.lineCap = 'round'; for (const [col, w, o] of [['#ffb52e', 34, .35], ['#ffe9a8', 18, .7], ['#ffffff', 7, 1]]) { c.globalAlpha = o * k; c.strokeStyle = col; c.lineWidth = w * (.3 + .7 * k); c.beginPath(); for (let i = 0; i < n; i++) { const a = turn + i * TAU / n; c.moveTo(x, y); c.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); } c.stroke(); } disc(c, x, y, 70 * k, '#fff6d8', k); } });
+        },
+        draw(c) {
+          const k = Math.min(1, (full - this.life) * 3), heat = 1 - this.life / full, r = 46 * k; disc(c, this.x, this.y, R * k, '#1d1030', .32);
+          c.fillStyle = '#ffb52e'; c.globalAlpha = .5 + .5 * heat; c.beginPath(); for (let i = 0; i <= 36; i++) { const a = i * TAU / 36 + G.t * .7, q = r + (i % 2 ? 6 : 16 + 16 * heat + 5 * Math.sin(G.t * 9 + i)); c.lineTo(this.x + Math.cos(a) * q, this.y + Math.sin(a) * q); } c.fill(); c.globalAlpha = 1;
+          ringAt(c, this.x, this.y, r + 3, '#fff3b8', 5); disc(c, this.x, this.y, r, '#07030f');
+          for (let i = 0; i < 9; i++) { const q = 1 - (G.t * .9 + i / 9) % 1, a = i * 2.2 + (1 - q) * 5; c.globalAlpha = (1 - q) * .8; c.strokeStyle = i % 2 ? '#9d7bff' : '#ffcf6b'; c.lineWidth = 3.5; c.beginPath(); c.arc(this.x, this.y, r + q * (R - r), a, a + .8); c.stroke(); } c.globalAlpha = 1;
+        } });
     } },
-  'earth+lightning': { name: 'Stormhenge', color: '#ffd98a', dmg: 120, boss: 1.5, cd: 7.5, text: 'Three stone pillars rise around you, joined by walls of lightning.', up: '+20% damage and it stands longer',
+  'keg+tremor': { name: 'Moltenmere', color: '#ff8a3d', dmg: 82, boss: 1.3, cd: 3, text: 'A big pool of lava spreads out from under your feet. Enemies slow down and burn in it, and it erupts.', up: '+20% damage and a wider pool',
     cast(f, key) {
-      const R = 165 * G.area, a = rnd(0, TAU), P = [0, 1, 2].map(i => [G.x + Math.cos(a + i * TAU / 3) * R, G.y + Math.sin(a + i * TAU / 3) * R]);
-      thing({ x: G.x, y: G.y, life: 4 + f.level,
-        up(dt) { if (!every(this, dt, .3)) return; for (const e of near(this.x, this.y, R)) if (P.some(([x, y], i) => { const [u, v] = P[(i + 1) % 3], dx = u - x, dy = v - y, k = clamp(((e.x - x) * dx + (e.y - y) * dy) / (dx * dx + dy * dy), 0, 1); return Math.hypot(e.x - x - dx * k, e.y - y - dy * k) < e.r + 14; })) { hit(e, f.dmg, key); if (!e.boss) e.slow = .5; } },
-        draw(c) { c.globalAlpha = Math.min(1, this.life * 2); c.lineJoin = 'round'; for (let i = 0; i < 3; i++) { const [x, y] = P[i], [u, v] = P[(i + 1) % 3]; c.beginPath(); c.moveTo(x, y - 26); for (let j = 1; j < 9; j++) c.lineTo(x + (u - x) * j / 9 + rnd(-8, 8), y - 26 + (v - y) * j / 9 + rnd(-8, 8)); c.lineTo(u, v - 26); c.strokeStyle = '#ffd52e55'; c.lineWidth = 12; c.stroke(); c.strokeStyle = '#fffbd6'; c.lineWidth = 3; c.stroke(); }
-          for (const [x, y] of P) { c.fillStyle = '#8a5b2e'; c.beginPath(); c.moveTo(x - 14, y + 8); c.lineTo(x - 9, y - 34); c.lineTo(x, y - 46); c.lineTo(x + 9, y - 34); c.lineTo(x + 14, y + 8); c.fill(); c.fillStyle = '#e0ae72'; c.beginPath(); c.moveTo(x - 14, y + 8); c.lineTo(x - 9, y - 34); c.lineTo(x, y - 46); c.lineTo(x - 1, y + 8); c.fill(); } c.globalAlpha = 1; } });
+      if (!near(G.x, G.y, 330).length) return false;
+      const { x, y } = G, R = (150 + f.level * 14) * G.area, full = 4, seed = rnd(0, 9), pops = []; if (!calm) G.shake = Math.max(G.shake, 3);
+      const size = o => R * Math.min(1, (full - o.life) * 2.6);
+      thing({ x, y, life: full, low: true, next: .5,
+        up(dt) {
+          const r = size(this); if (every(this, dt, .35)) for (const e of near(x, y, r)) { e.slow = Math.max(e.slow, .6); scorch(e, f.dmg * .25, key); hit(e, f.dmg, key); }
+          if ((this.next -= dt) <= 0 && this.life > .4) { this.next = .45; const l = near(x, y, r), t = l[Math.floor(Math.random() * l.length)], a = rnd(0, TAU), q = rnd(0, r * .8), px = t ? t.x : x + Math.cos(a) * q, py = t ? t.y : y + Math.sin(a) * q; pops.push([px, py, G.t]); bits(px, py, '#ffb35c', 8, 260); strike(px, py, 58 * G.area, f.dmg * 1.5, key); }
+        },
+        draw(c) {
+          const r = size(this), k = Math.min(1, this.life * 2); const blob = (m, col, a) => { c.globalAlpha = a * k; c.fillStyle = col; c.beginPath(); for (let i = 0; i <= 40; i++) { const b = i * TAU / 40, q = r * m * (1 + .05 * Math.sin(b * 5 + seed + G.t) + .035 * Math.sin(b * 9 - G.t * 1.4)); c.lineTo(x + Math.cos(b) * q, y + 6 + Math.sin(b) * q); } c.fill(); };
+          blob(1.05, '#2b110d', .9); blob(.99, '#7a2415', .95); blob(.93, '#c9401d', .95); blob(.8, '#ea5f22', .95);
+          c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { const b = i * 1.26 + seed + G.t * .25, q = r * .42; c.globalAlpha = (.42 + .14 * Math.sin(G.t * 2 + i * 2)) * k; stamp(FLAME[1], x + Math.cos(b) * q, y + 6 + Math.sin(b) * q, r * 1.1); } c.globalCompositeOperation = 'source-over'; c.lineCap = 'round';
+          for (let i = 0; i < 9; i++) { const b = i * 2.4 + seed, q = r * (.2 + .66 * ((i * .37) % 1)), z = (G.t * .9 + i * .31) % 1, bx = x + Math.cos(b) * q, by = y + 6 + Math.sin(b) * q; if (z < .7) disc(c, bx, by, 9 * z / .7, '#ffd069', .85 * k); else ringAt(c, bx, by, 9 + 14 * (z - .7), '#ffe9b0', 2.5, (1 - z) / .3 * k); } // bubbles swell and pop
+          for (const [px, py, t] of pops) { const q = (G.t - t) / .5; if (q < 1) for (let i = 0; i < 7; i++) { const h = Math.sin(i * 7.3 + seed), up = (62 + 26 * Math.cos(i * 3.1)) * Math.sin(q * Math.PI), dx = h * 34 * q; disc(c, px + dx, py - up, (7 - i * .5) * (1 - q * .5), i % 2 ? '#ffb04d' : '#ffe9b0', 1 - q * q); } } c.globalAlpha = 1;
+        } });
     } },
-  'earth+ice': { name: 'Snowmaw', color: '#e4f0f2', dmg: 215, boss: 1.6, cd: 4.4, text: 'A snowball rolls off through the swarm, growing as it goes.', up: '+20% damage and one more snowball',
+  'breath+titan': { name: 'Firestorm', color: '#ff7d3a', dmg: 82, boss: 1.2, pet: true, text: 'A giant tornado of fire that never stops. It burns everything it swallows and spits out fireballs.', up: '+20% damage and a bigger tornado',
     cast(f, key) {
-      const t = crowd(); if (!t) return false; const a = Math.atan2(t.y - G.y, t.x - G.x);
-      for (let i = 0; i < f.level; i++) { const b = a + i * TAU / f.level;
-        thing({ x: G.x, y: G.y, life: 2.4, r: 20, seen: new Map(),
-          up(dt) { this.x += Math.cos(b) * 235 * dt; this.y += Math.sin(b) * 235 * dt; this.r += 24 * G.area * dt; for (const e of near(this.x, this.y, this.r)) if (!(this.seen.get(e) > G.t)) { this.seen.set(e, G.t + .45); if (!e.boss) { e.kx += Math.cos(b) * 180; e.ky += Math.sin(b) * 180; } e.slow = 1.5; hit(e, f.dmg, key); } },
-          draw(c) { const y = this.y - this.r * .3, q = Math.min(1, this.life * 4); disc(c, this.x, this.y + this.r * .5, this.r * .9, '#000', .25 * q); disc(c, this.x, y, this.r, '#b9d3dc', q); disc(c, this.x - this.r * .15, y - this.r * .15, this.r * .8, '#f1f8fa', q); c.save(); c.translate(this.x, y); c.rotate(this.life * 5); c.globalAlpha = q; stampAtOff(rock, this.r * .45, -this.r * .4, this.r * .5); stampAtOff(rock, -this.r * .5, this.r * .2, this.r * .35); c.restore(); } }); }
+      thing({ x: G.x, y: G.y, life: Infinity, next: 1, R: 100,
+        up(dt) {
+          const F = G.fus[key], R = this.R = (108 + F.level * 9) * G.area; roam(this, dt, 170); const go = every(this, dt, .25 * G.haste);
+          for (const e of near(this.x, this.y, R)) { swirl(e, this.x, this.y, 110, 190, dt); if (go) { scorch(e, F.dmg * .25, key); hit(e, F.dmg, key); } }
+          if ((this.next -= dt) <= 0) { this.next = .9 * G.haste; const o = rnd(0, TAU); for (let i = 0; i < 4; i++) { const a = o + i * TAU / 4, r = rnd(170, 260); const x0 = this.x, y0 = this.y - R, x1 = x0 + Math.cos(a) * r, y1 = this.y + Math.sin(a) * r;
+            thing({ x: x0, y: y0, life: .6, up() { const q = 1 - Math.max(0, this.life) / .6; this.x = x0 + (x1 - x0) * q; this.y = y0 + (y1 - y0) * q - Math.sin(q * Math.PI) * 60; }, end() { G.blasts.push({ x: x1, y: y1, r: 64, life: .3 }); strike(x1, y1, 64 * G.area, F.dmg * 1.6, key, e => scorch(e, F.dmg * .25, key)); }, draw(c) { stamp(GLOW.fire, this.x, this.y, 60); disc(c, this.x, this.y, 8, '#ffe9b0'); } }); } }
+        },
+        draw(c) { const { x, y, R } = this; c.globalCompositeOperation = 'lighter'; c.globalAlpha = .5; stamp(GLOW.fire, x, y - R * .4, R * 3.4); c.globalCompositeOperation = 'source-over'; funnel(c, x, y, R * .9, ['#e8502c', '#ff9a45', '#ffe9b0', '#ff7438']); for (let i = 0; i < 12; i++) { const q = (G.t * .9 + i / 12) % 1, a = i * 2.1 + G.t * 7, w = R * (.2 + .75 * q); disc(c, x + Math.cos(a) * w, y + R * .2 - q * R * 1.5 + Math.sin(a) * w * .3, 7 * (1 - q) + 2, i % 2 ? '#ffe9b0' : '#ff9a45', 1 - q * .6); } } });
     } },
-  'earth+arcane': { name: 'Runehulk', color: '#c79be0', dmg: 160, boss: 2, pet: true, text: 'A stone golem wakes to fight beside you, pounding the ground.', up: '+20% damage and a bigger slam',
+  'drain+vines': { name: 'Leechvine', color: '#c58be0', dmg: 112, boss: .5, text: 'Vine arms whip out, latch onto enemies and drain their life into you.', up: '+20% damage and one more arm',
+    tick(f, dt, m, key) {
+      const n = 5 + f.level, A = m.arms ??= [], R = 235; while (A.length < n) A.push({ wait: rnd(0, .5), reach: 0, x: G.x, y: G.y, tick: 0 }); let held = 0;
+      A.forEach((v, i) => { flow(v, dt, v.e ? reachPose(i, v.x, v.y, 150, v.on ? 4 : 14) : restPose(i, n, 118), v.e ? 34 : 9); if (!v.e) [v.x, v.y] = v.joints[JOINTS]; });
+      for (const v of A) {
+        if (v.e && (v.e.dead || (v.left -= dt) <= 0 || Math.hypot(v.e.x - G.x, v.e.y - G.y) > R + 70)) { v.e = null; v.wait = .22 * G.haste; }
+        if (v.e) {
+          const e = v.e, k = 1 - Math.exp(-22 * dt); v.x += (e.x - v.x) * k; v.y += (e.y - v.y) * k; if (Math.hypot(v.x - e.x, v.y - e.y) > 20) continue;
+          if (!v.on) { v.on = true; strike(e.x, e.y, 52 * G.area, f.dmg, key); bits(e.x, e.y, '#c58be0', 4, 150); if (e.dead) continue; }
+          held++; if (!e.big) e.root = .15; if ((v.tick -= dt) <= 0) { v.tick = .2 * G.haste; hit(e, f.dmg * .7, key); } continue;
+        }
+        v.on = false; if ((v.wait -= dt) > 0) continue;
+        const l = near(G.x, G.y, R).filter(e => e.big || !A.some(o => o.e === e)), e = l.find(o => o.boss) || byDistance(l, G.x, G.y)[Math.floor(Math.random() * Math.min(9, l.length))]; if (e) { v.e = e; v.left = 1.3; v.tick = .2; } else v.wait = .1;
+      }
+      if (!cursed('leech')) G.hp = Math.min(G.maxHp, G.hp + Math.min(8, held) * .35 * dt);
+    },
+    back(c, f, m) { for (const v of m.arms || []) if (v.joints) leechArm(c, v, true); },
+    paint(c, f, m) { for (const v of m.arms || []) if (v.joints) leechArm(c, v, false); } },
+  'eye+cloak': { name: 'Whiteout', color: '#c9f3ff', dmg: 58, boss: 1.4, low: true, text: 'A winter vortex spins around you. It pulls enemies in and slows them, and after a while they freeze solid.', up: '+20% damage and a wider vortex',
+    tick(f, dt, m, key) {
+      const R = m.R = (190 + f.level * 13) * G.area, go = every(m, dt, .3 * G.haste);
+      for (const e of near(G.x, G.y, R)) {
+        const d = Math.hypot(e.x - G.x, e.y - G.y); e.slow = Math.max(e.slow, .5);
+        if (!e.boss && !(e.freeze > 0)) swirl(e, G.x, G.y, d > 88 ? 95 : -150, 130, dt); // holds them at arm's length, out of your way
+        if (!(e.freeze > 0) && (e.cold = (e.cold || 0) + dt * (e.big ? .4 : 1)) > 1.6) { e.cold = 0; e.freeze = e.boss ? .3 : e.big ? .7 : 2; bits(e.x, e.y, '#f2fdff', 6, 140); }
+        if (go) hit(e, f.dmg * (e.freeze > 0 ? 1.8 : 1), key);
+      }
+    },
+    paint(c, f, m) {
+      const R = m.R || 0; disc(c, G.x, G.y, R, '#a9e3f5', .16); disc(c, G.x, G.y, R * .7, '#dff7ff', .08); c.lineCap = 'round';
+      for (let i = 0; i < 15; i++) { const q = 1 - (G.t * .35 + i / 15) % 1, r = 60 + q * (R - 60), a = G.t * 2.6 + i * 2.4 + (1 - q) * 3; c.globalAlpha = .75 * Math.min(1, (1 - q) * 3) * Math.min(1, q * 4); c.strokeStyle = i % 3 ? '#e8fbff' : '#7fd8c8'; c.lineWidth = 4 + 3 * q; c.beginPath(); c.arc(G.x, G.y, r, a, a + 1.2); c.stroke(); }
+      for (let i = 0; i < 60; i++) { const q = 1 - (G.t * .5 + i * .137) % 1, r = 40 + q * (R - 44), a = i * 2.4 + G.t * 2.4 + (1 - q) * 4; disc(c, G.x + Math.cos(a) * r, G.y + Math.sin(a) * r, 1.8 + i % 3, '#fff', .85); }
+    } },
+  'bubble+chain': { name: 'Thunderpop', color: '#9fe3ff', dmg: 145, boss: 3.2, cd: 2, text: 'Bubbles trap enemies. When they pop, they shoot out lightning that bounces twice.', up: '+20% damage and one more bubble',
     cast(f, key) {
-      thing({ x: G.x + 40, y: G.y, life: Infinity, slam: 0, face: 1,
-        up(dt) { const F = G.fus[key]; this.slam = Math.max(0, this.slam - dt); const l = byDistance(near(G.x, G.y, 270), this.x, this.y), g = l.find(e => e.boss) || l[0], to = g || G, d = Math.hypot(to.x - this.x, to.y - this.y) || 1;
-          if (Math.hypot(G.x - this.x, G.y - this.y) > 600) { this.x = G.x + 30; this.y = G.y; }
-          if (d > (g ? g.r + 26 : 60)) { this.x += (to.x - this.x) / d * 185 * dt; this.y += (to.y - this.y) / d * 185 * dt; if (Math.abs(to.x - this.x) > 4) this.face = Math.sign(to.x - this.x); }
-          else if (g && this.slam <= 0) { this.slam = 1.05 * G.haste; const r = (72 + F.level * 16) * G.area; this.ring = r; strike(this.x, this.y, r, F.dmg, key, e => { if (!e.boss) { const a = Math.atan2(e.y - this.y, e.x - this.x); e.kx += Math.cos(a) * 160; e.ky += Math.sin(a) * 160; } }); bits(this.x, this.y + 14, '#c9a27a', 8, 200); } },
-        draw(c) { const k = this.slam > .75 ? (this.slam - .75) / .3 : 0; if (k > 0) { c.globalAlpha = k; c.strokeStyle = '#dc7cff'; c.lineWidth = 5; c.beginPath(); c.ellipse(this.x, this.y + 14, this.ring * (1.1 - k * .5), this.ring * (1.1 - k * .5) * .6, 0, 0, TAU); c.stroke(); c.globalAlpha = 1; }
-          disc(c, this.x, this.y + 18, 24, '#000', .3); c.save(); c.translate(this.x, this.y + 18); c.scale(this.face, 1 - k * .15); const s = k ? 0 : Math.sin(G.t * 9) * 3; stampAtOff(rock, -11, -6 + s, 20); stampAtOff(rock, 11, -6 - s, 20); stampAtOff(rock, 0, -32, 46); stampAtOff(rock, 5, -58, 27); const h = k ? -4 : -28; stampAtOff(rock, -26, h, 24); stampAtOff(rock, 28, h, 24); disc(c, 4, -59, 3.5, '#f0b8ff'); disc(c, 13, -59, 3.5, '#f0b8ff'); disc(c, 1, -33, 6, '#dc7cff'); c.restore(); } });
+      const list = shuffle(near(G.x, G.y, 400).filter(e => onScreen(e) && !(e.held > 0))).sort((a, b) => !!b.big - !!a.big).slice(0, 5 + f.level); if (!list.length) return false;
+      for (const e of list) thing({ x: e.x, y: e.y, life: rnd(.9, 1.3), e, lift: 0,
+        up(dt) { if (e.dead) { this.life = 0; return; } this.x = e.x; this.y = e.y; if (!e.big) { e.held = .1; this.lift = Math.min(28, this.lift + 50 * dt); e.lift = this.lift; } },
+        end() {
+          const { x, y } = this; popRing(x, y, 76 * G.area, '#9fe3ff'); strike(x, y, 76 * G.area, f.dmg, key);
+          const seen = new Set([e]); for (let i = 0; i < 3; i++) { let px = x, py = y - this.lift; const pts = [[px, py]]; for (let j = 0; j < 3; j++) { const o = byDistance(near(px, py, 210).filter(q => !seen.has(q)), px, py)[0]; if (!o) break; seen.add(o); px = o.x; py = o.y; pts.push([px, py]); hit(o, f.dmg * .8, key); } if (pts.length > 1 && G.bolts.length < 60) G.bolts.push({ pts, life: .24 }); }
+        },
+        draw(c) { const r = e.r + 13 + Math.sin(G.t * 9 + e.seed) * 1.5, y = this.y - this.lift; disc(c, this.x, y, r, '#5ab8ff', .32); ringAt(c, this.x, y, r, '#e8f7ff', 3, .9); c.strokeStyle = '#ffe35a'; c.lineWidth = 2.5; c.beginPath(); for (let i = 0; i < 3; i++) { const a = Math.floor(G.t * 14) * 1.7 + i * 2.1; c.moveTo(this.x + Math.cos(a) * r, y + Math.sin(a) * r); c.lineTo(this.x + Math.cos(a + .5) * r * .55, y + Math.sin(a + .5) * r * .55); c.lineTo(this.x + Math.cos(a + .8) * r, y + Math.sin(a + .8) * r); } c.stroke(); disc(c, this.x - r * .4, y - r * .45, r * .16, '#fff', .9); } });
     } },
-  'fire+lightning': { name: 'Sunlash', color: '#ff9ad0', dmg: 85, boss: 3, cd: 5, text: 'A searing beam sweeps around you, melting all it crosses.', up: '+20% damage and one more beam',
+  'trap+breath': { name: 'Dragonbloom', color: '#ff9a5a', dmg: 64, boss: 1.8, cd: 3.3, text: 'Flytraps sprout in the swarm and breathe out fire.', up: '+20% damage and longer flames',
     cast(f, key) {
-      if (!near(G.x, G.y, 340).length) return false; const L = 340 * G.area, a0 = rnd(0, TAU);
-      thing({ x: G.x, y: G.y, life: 2.7, up(dt) { this.a = a0 - this.life * 2.4; if (!every(this, dt, .1)) return; const l = near(G.x, G.y, L); for (let i = 0; i < f.level; i++) { const b = this.a + i * TAU / f.level, p = Math.cos(b), q = Math.sin(b); for (const e of l) { const dx = e.x - G.x, dy = e.y - G.y; if (dx * p + dy * q > 0 && Math.abs(dx * q - dy * p) < e.r + 13) hit(e, f.dmg, key); } } },
-        draw(c) { c.lineCap = 'round'; for (let i = 0; i < f.level; i++) { const b = (this.a ?? a0) + i * TAU / f.level, x = G.x + Math.cos(b) * L, y = G.y - 8 + Math.sin(b) * L; for (const [col, w] of [['#ff4f9a55', 30], ['#ff9ad0', 14], ['#fff', 6]]) { c.strokeStyle = col; c.lineWidth = w * Math.min(1, this.life * 4) * (1 + .15 * Math.sin(G.t * 40)); c.beginPath(); c.moveTo(G.x, G.y - 8); c.lineTo(x, y); c.stroke(); } } } });
+      if (!near(G.x, G.y, 420).some(onScreen)) return false; const R = (185 + f.level * 12) * G.area, full = 7;
+      for (let i = 0; i < 2 + (f.level > 2); i++) { const t = crowd(330) || crowd(); if (!t) return; const b = rnd(0, TAU);
+        thing({ x: t.x + Math.cos(b) * 36, y: t.y + Math.sin(b) * 36, life: full, a: b, fx: [], on: 0,
+          up(dt) {
+            const l = near(this.x, this.y, R), e = l.find(o => o.big) || byDistance(l, this.x, this.y)[0]; this.on = clamp(this.on + (e ? 5 : -4) * dt, 0, 1);
+            if (e) this.a = turnTo(this.a, Math.atan2(e.y - this.y, e.x - this.x), 4.5 * dt); if (e && this.life > .3) this.fx.push({ a: this.a + rnd(-1, 1) * .42, q: 0, v: rnd(.8, 1.2) });
+            for (const p of this.fx) p.q += dt * 2.6 * p.v; this.fx = this.fx.filter(p => p.q < 1);
+            if (every(this, dt, .22 * G.haste)) for (const o of l) if (Math.abs(gapTo(this.a, Math.atan2(o.y - this.y, o.x - this.x))) < .48 + o.r / (Math.hypot(o.x - this.x, o.y - this.y) + 1)) { scorch(o, f.dmg * .3, key); hit(o, f.dmg, key); }
+          },
+          draw(c) {
+            const k = Math.min(1, (full - this.life) * 4, this.life * 3), side = Math.cos(this.a) < 0 ? -1 : 1, hx = this.x + Math.cos(this.a) * 16, hy = this.y - 40 * k + Math.sin(this.a) * 10;
+            flytrap(c, this.x, this.y, k, side, hx, hy, .35 + .3 * this.on, ['#b8452a', '#8c2f22', '#ffb35c'], side > 0 ? this.a : Math.PI - this.a);
+            for (const p of this.fx) { const d = 26 + p.q * R * .9; flame(c, hx + Math.cos(p.a) * d, hy + (this.y - hy) * p.q + Math.sin(p.a) * d, 7 + p.q * 29, p.q); } c.globalAlpha = 1;
+          } }); }
     } },
-  'fire+ice': { name: 'Shatterburn', color: '#ffb7a0', dmg: 65, boss: 4.5, cd: 2.3, text: 'Rings of frostfire burn and chill enemies, which explode when they die. The blasts can chain.', up: '+20% damage and bigger blasts',
+  'sling+field': { name: 'Stormstones', color: '#ffe08a', dmg: 78, boss: .8, text: 'Boulders circle you and fly out at enemies, and each one carries its own static field.', up: '+20% damage and one more boulder',
+    tick(f, dt, m, key) {
+      G.spin += 1.9 * dt; SPLITS.earth.sling.tick({ n: 4 + f.level, orbit: 112, reach: 340, wait: .8, quake: 0, dmg: 0 }, dt, m); const R = m.R = 70 * G.area;
+      for (const r of m.rocks) if (every(r, dt, .27 * G.haste)) near(r.x, r.y, R).forEach((e, i) => { if (i < 3) zap(r.x, r.y, e); hit(e, f.dmg, key); });
+    },
+    paint(c, f, m) {
+      for (const r of m.rocks || []) {
+        disc(c, r.x, r.y, m.R, '#ffe35a', .13); ringAt(c, r.x, r.y, m.R, '#ffe35a', 2, .5); c.strokeStyle = '#fff6b0'; c.lineWidth = 2.5; c.globalAlpha = .8; c.beginPath();
+        for (let i = 0; i < 3; i++) { const a = i * TAU / 3 + Math.floor(G.t * 10) * 1.7 + r.x * .01; c.moveTo(r.x + Math.cos(a) * 18, r.y + Math.sin(a) * 18); c.lineTo(r.x + Math.cos(a + .35) * m.R * .6, r.y + Math.sin(a + .35) * m.R * .6); c.lineTo(r.x + Math.cos(a) * m.R, r.y + Math.sin(a) * m.R); } c.stroke(); c.globalAlpha = 1;
+        c.save(); c.translate(r.x, r.y); c.rotate(G.spin * 1.5); stampAt(rock, 48); c.restore();
+      }
+    } },
+  'shatter+blades': { name: 'Frostbrand', color: '#a8e4ff', dmg: 120, boss: .65, text: 'Your swords turn to ice. Every slash freezes, and frozen enemies burst into shards when they die.', up: '+20% damage and one more sword',
+    tick(f, dt, m, key) { SPLITS.arcane.blades.tick({ n: 4 + f.level, dmg: f.dmg, reach: 190, size: 66 * G.area, gap: .58 }, dt, m, key, e => { e.freeze = Math.max(e.freeze, e.boss ? .12 : e.big ? .4 : 1.3); e.slow = Math.max(e.slow, 2); }); },
+    paint(c, f, m) { SPLITS.arcane.blades.paint(c, f, m, ['#2f8fb8', '#f2fdff', '#a8e4ff', 'ice']); } },
+  'mirror+lantern': { name: 'Lantern Court', color: '#f3dcff', dmg: 150, boss: 1.4, text: 'Three ghost mages circle you, each holding a lantern that fires rays of light.', up: '+20% damage. Another ghost joins at levels 3 and 5',
+    tick(f, dt, m, key) { SPLITS.light.lantern.tick({ n: 3 + (f.level > 2) + (f.level > 4), dmg: f.dmg, width: 19 * G.area, range: 430, gap: .95, orbit: 128 }, dt, m, key); },
+    paint(c, f, m) {
+      for (const l of m.lamps || []) { const y = l.y + 26 - Math.sin(G.t * 2.5 + l.x * .01) * 3, side = l.x < G.x ? -1 : 1; stamp(GLOW.arcane, l.x - side * 16, y - 18, 90); c.save(); c.globalAlpha = .75; c.translate(l.x - side * 18, y); c.scale(side, 1); c.drawImage(ghostMage, -22, -52, 44, 55); c.restore(); c.globalAlpha = 1; }
+      SPLITS.light.lantern.paint(c, { width: 19 * G.area, range: 430 }, m);
+    } },
+  'mirror+hole': { name: 'Shadow Twin', color: '#b38bff', dmg: 105, boss: 1.8, text: 'Your ghost walks into the crowd, collapses into a black hole, then comes back.', up: '+20% damage and a wider hole. A second ghost joins at level 3',
+    tick(f, dt, m, key) {
+      const l = m.ghosts ??= []; while (l.length < 1 + (f.level > 2)) l.push({ x: G.x, y: G.y, act: 'home', wait: .4 });
+      for (const g of l) {
+        g.wait -= dt; if (g.act === 'gone') { if (g.wait <= 0) { g.act = 'home'; g.wait = .5 * G.haste; g.x = G.x - G.face * 40; g.y = G.y; bits(g.x, g.y, '#b38bff', 14, 200); } continue; }
+        if (g.act === 'home') { const k = 1 - Math.exp(-5 * dt), i = l.indexOf(g); g.x += (G.x + (i ? 46 : -46) - g.x) * k; g.y += (G.y - g.y) * k; if (g.wait <= 0) { g.to = crowd(); if (g.to) { g.act = 'walk'; g.wait = 1.6; } else g.wait = .15; } continue; }
+        if (!g.to || g.to.dead) g.to = crowd(); const t = g.to || G, d = Math.hypot(t.x - g.x, t.y - g.y) || 1, v = Math.min(d, 380 * dt); g.x += (t.x - g.x) / d * v; g.y += (t.y - g.y) / d * v; g.face = Math.sign(t.x - g.x) || 1;
+        if (d < 26 || g.wait <= 0) { g.act = 'gone'; g.wait = 2.1; openHole(g.x, g.y, { radius: (165 + f.level * 9) * G.area, life: 2, dmg: f.dmg }, key); }
+      }
+    },
+    paint(c, f, m) { for (const g of m.ghosts || []) if (g.act !== 'gone') { const y = g.y + 18 - Math.abs(Math.sin(G.t * 11)) * 3; stamp(GLOW.dark, g.x, y - 18, 110); c.save(); c.globalAlpha = .85; c.translate(g.x, y); c.scale(g.act === 'walk' ? g.face : G.face, 1); c.drawImage(shadowMage, -22, -52, 44, 55); c.restore(); c.globalAlpha = 1; } } },
+  'blades+titan': { name: 'Bladestorm', color: '#c7b8ff', dmg: 66, boss: .7, pet: true, text: 'A tornado full of spinning swords roams the field and flings blades in every direction.', up: '+20% damage and one more flying sword',
     cast(f, key) {
-      const R = (140 + f.level * 20) * G.area, at = near(G.x, G.y, R).length ? G : crowd(); if (!at) return false;
-      const { x, y } = at; strike(x, y, R, f.dmg * .7, key, e => { e.burn = 2.5; e.burnDmg = f.dmg * .2; e.slow = 2; });
-      thing({ x, y, life: .5, draw(c) { const k = 1 - this.life / .5; for (const [col, q, w] of [['#ff7438', 1, 9], ['#bdf1ff', .86, 6]]) { c.globalAlpha = 1 - k * k; c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.arc(this.x, this.y, R * q * Math.sqrt(k), 0, TAU); c.stroke(); } c.globalAlpha = 1; } });
+      thing({ x: G.x, y: G.y, life: Infinity, next: 1, R: 100,
+        up(dt) {
+          const F = G.fus[key], R = this.R = (112 + F.level * 6) * G.area; roam(this, dt, 180); const go = every(this, dt, .22 * G.haste);
+          for (const e of near(this.x, this.y, R)) { swirl(e, this.x, this.y, 120, 190, dt); if (go) hit(e, F.dmg, key); }
+          if ((this.next -= dt) <= 0) { this.next = .85 * G.haste; const o = rnd(0, TAU), n = 5 + F.level; for (let i = 0; i < n; i++) { const a = o + i * TAU / n, hits = new Set(); thing({ x: this.x, y: this.y, life: .62, up(q) { this.x += Math.cos(a) * 520 * q; this.y += Math.sin(a) * 520 * q; for (const e of near(this.x, this.y, 16)) if (!hits.has(e)) { hits.add(e); hit(e, F.dmg * 1.5, key); } }, draw(c) { drawSword(c, this.x, this.y, a, ['#7a5ad8', '#f0eaff', '#c7b8ff'], Math.min(1, this.life * 6)); } }); } }
+        },
+        draw(c) { const { x, y, R } = this; funnel(c, x, y, R * .85, ['#7df0a6', '#e8fff0', '#b9a4ff', '#dc7cff'], .85); for (let i = 0; i < 9; i++) { const q = (i + .5) / 9, a = G.t * (8 - q * 3) + i * 2.3, w = R * (.35 + .65 * q); drawSword(c, x + Math.cos(a) * w, y + R * .25 - q * R * 1.35 + Math.sin(a) * w * .32, a + Math.PI / 2, ['#8b2fc0', '#f3d4ff', '#dc7cff'], Math.sin(a) < 0 ? .6 : 1); } } });
     } },
-  'fire+arcane': { name: 'Emberwing', color: '#ffc04d', dmg: 300, boss: 2.5, cd: 5, text: 'A phoenix swoops across the field, leaving a trail of fire.', up: '+20% damage and a wider wingspan',
-    cast(f, key) {
-      const t = crowd(); if (!t) return false; const a = rnd(0, TAU), R = Math.hypot(view.w, view.h) / 2 + 60, p = Math.cos(a), q = Math.sin(a);
-      thing({ x: t.x - p * R, y: t.y - q * R, life: R * 2 / 560, seen: new Set(), trail: 0, r: (38 + f.level * 12) * G.area,
-        up(dt) { this.x += p * 560 * dt; this.y += q * 560 * dt; for (const e of near(this.x, this.y, this.r)) if (!this.seen.has(e)) { this.seen.add(e); e.burn = 3; e.burnDmg = f.dmg * .15; hit(e, f.dmg, key); } if ((this.trail -= 560 * dt) <= 0) { this.trail = 75; if (G.pools.length < 60) G.pools.push({ x: this.x, y: this.y, r: 44 * G.area, life: 2, tick: 0, dmg: f.dmg * .14, key }); } },
-        draw(c) { stamp(GLOW.fire, this.x, this.y, this.r * 5); c.save(); c.translate(this.x, this.y); c.rotate(a); const w = this.r * 1.5, u = Math.sin(G.t * 16) * .25; for (const s of [-1, 1]) { c.fillStyle = '#ff7438'; c.beginPath(); c.moveTo(16, 0); c.quadraticCurveTo(0, s * w * .7, -w * (.5 + u), s * w); c.quadraticCurveTo(-w * .3, s * w * .4, -22, 0); c.fill(); c.fillStyle = '#ffc04d'; c.beginPath(); c.moveTo(10, 0); c.quadraticCurveTo(-4, s * w * .5, -w * (.35 + u), s * w * .72); c.quadraticCurveTo(-w * .2, s * w * .3, -16, 0); c.fill(); } c.fillStyle = '#ffe9b0'; c.beginPath(); c.moveTo(34, 0); c.quadraticCurveTo(10, 14, -46, 0); c.quadraticCurveTo(10, -14, 34, 0); c.fill(); c.restore(); } });
-    } },
-  'lightning+ice': { name: 'Stormglass', color: '#d8f58a', dmg: 125, boss: 2.3, cd: 2.5, text: 'Charged icicles burst out in every direction, and each hit arcs to another enemy.', up: '+20% damage and more icicles',
-    cast(f, key) {
-      if (!near(G.x, G.y, 330).length) return false; const n = 8 + f.level * 3, o = rnd(0, TAU);
-      for (let i = 0; i < n; i++) { const a = o + i * TAU / n, p = Math.cos(a), q = Math.sin(a);
-        thing({ x: G.x, y: G.y, life: .85, seen: new Set(), up(dt) { this.x += p * 430 * dt; this.y += q * 430 * dt; for (const e of near(this.x, this.y, 9 * G.area)) if (!this.seen.has(e)) { this.seen.add(e); hit(e, f.dmg, key); const m = near(e.x, e.y, 110).find(z => !this.seen.has(z) && z !== e); if (m) { zap(e.x, e.y, m); hit(m, f.dmg * .5, key); } } },
-          draw(c) { c.save(); c.translate(this.x, this.y); c.rotate(a); c.fillStyle = '#eefaff'; c.beginPath(); c.moveTo(20, 0); c.lineTo(-10, 7); c.lineTo(-10, -7); c.fill(); c.fillStyle = '#ffe35a'; c.beginPath(); c.moveTo(14, 0); c.lineTo(-10, 3); c.lineTo(-10, -2); c.fill(); c.restore(); } }); }
-    } },
-  'lightning+arcane': { name: 'Witchfork', color: '#f0b0ff', dmg: 150, boss: 1.5, cd: 2.4, text: 'A bolt that splits in two at every enemy it strikes, again and again.', up: '+20% damage and many more splits',
-    cast(f, key) {
-      const s = byDistance(near(G.x, G.y, 360).filter(onScreen), G.x, G.y)[0]; if (!s) return false;
-      const seen = new Set([s]), line = [s]; let left = 12 + f.level * 12; zap(G.x, G.y - 16, s);
-      while (line.length && left-- > 0) { const e = line.shift(), { x, y } = e; for (const m of byDistance(near(x, y, 165).filter(z => !seen.has(z)), x, y).slice(0, 2)) { seen.add(m); line.push(m); zap(x, y, m); } hit(e, f.dmg * (e.boss ? 2 : 1), key); }
-    } },
-  'ice+arcane': { name: 'Stillhour', color: '#b7c4ff', dmg: 225, boss: 5, cd: 9, text: 'Time halts for every enemy on the screen, and their shots vanish.', up: '+20% damage and a longer stop',
-    cast(f, key) {
-      const l = near(G.x, G.y, Math.hypot(view.w, view.h) / 2).filter(onScreen); if (!l.length) return false; G.spit = [];
-      for (const e of l) { e.freeze = Math.max(e.freeze, e.boss ? .7 : 1.4 + f.level * .5); hit(e, f.dmg, key); }
-      thing({ x: G.x, y: G.y, life: .9, up() {}, draw(c) { const k = 1 - this.life / .9, r = 60 + k * 480; c.globalAlpha = 1 - k; c.strokeStyle = '#b7c4ff'; c.lineWidth = 6; c.beginPath(); c.arc(this.x, this.y, r, 0, TAU); c.stroke(); for (let i = 0; i < 12; i++) { const a = i * TAU / 12; c.beginPath(); c.moveTo(this.x + Math.cos(a) * r * .86, this.y + Math.sin(a) * r * .86); c.lineTo(this.x + Math.cos(a) * r * .95, this.y + Math.sin(a) * r * .95); c.stroke(); } c.beginPath(); c.moveTo(this.x, this.y); c.lineTo(this.x + Math.cos(k * 9) * r * .6, this.y + Math.sin(k * 9) * r * .6); c.moveTo(this.x, this.y); c.lineTo(this.x + Math.cos(k * 2) * r * .4, this.y + Math.sin(k * 2) * r * .4); c.stroke(); c.globalAlpha = 1; } });
-    } },
+  'lantern+keg': { name: 'Lava Lamps', color: '#ffa64d', dmg: 235, boss: 1.6, text: 'Lanterns drop onto enemies and explode, then float back to you.', up: '+20% damage and one more lantern',
+    tick(f, dt, m, key) {
+      const L = m.lamps ??= [], n = 4 + f.level; while (L.length < n) L.push({ x: G.x, y: G.y, h: 0, act: 0, wait: .3 + L.length * .22 });
+      L.forEach((l, i) => {
+        l.wait -= dt;
+        if (l.act === 1) { // falling on its target
+          const q = clamp(1 - l.wait / .42, 0, 1); if (!l.e.dead) { l.x1 = l.e.x; l.y1 = l.e.y; } l.x = l.x0 + (l.x1 - l.x0) * q; l.y = l.y0 + (l.y1 - l.y0) * q; l.h = Math.sin(q * Math.PI) * 80;
+          if (q >= 1) { const R = 88 * G.area; l.act = 2; l.h = 0; G.blasts.push({ x: l.x, y: l.y, r: R, life: .32 }); bits(l.x, l.y, '#ffb35c', 10, 240); strike(l.x, l.y, R, f.dmg, key, e => scorch(e, f.dmg * .1, key)); if (G.pools.length < 40) G.pools.push({ x: l.x, y: l.y, r: R * .7, life: 1.6, tick: .4, dmg: f.dmg * .12, key }); } return;
+        }
+        const a = G.t * .9 + i * TAU / L.length, gx = G.x + Math.cos(a) * 82, gy = G.y - 12 + Math.sin(a) * 62, k = 1 - Math.exp(-(l.act ? 4.5 : 7) * dt); l.x += (gx - l.x) * k; l.y += (gy - l.y) * k; l.h = Math.max(0, l.h - 100 * dt);
+        if (l.act === 2) { if (Math.hypot(gx - l.x, gy - l.y) < 26) { l.act = 0; l.wait = .45 * G.haste; } return; }
+        if (l.wait <= 0) { const list = near(G.x, G.y, 390).filter(onScreen), e = list.find(o => o.boss) || (Math.random() < .5 && crowd(390)) || list[Math.floor(Math.random() * list.length)]; if (!e) { l.wait = .15; return; } l.act = 1; l.wait = .42; l.e = e; l.x0 = l.x; l.y0 = l.y; l.x1 = e.x; l.y1 = e.y; }
+      });
+    },
+    paint(c, f, m) { for (const l of m.lamps || []) { if (l.h > 2) { c.fillStyle = '#0005'; c.beginPath(); c.ellipse(l.x, l.y + 12, 13, 5, 0, 0, TAU); c.fill(); } drawLamp(c, l.x, l.y - l.h, 0, l.act === 2 ? ['#5a3020', '#ffb35c'] : ['#7a2f14', '#ff9a45'], GLOW.fire); if (l.act !== 2) disc(c, l.x + Math.sin(G.t * 3 + l.x0) * 2, l.y - l.h + Math.sin(G.t * 4) * 4, 4, '#fff0b8'); } } },
 };
+// What a split can combine with, for the cards and lists
+const otherHalf = (key, v) => key.split('+').find(o => o !== v);
+const partners = v => Object.keys(FUSE).filter(k => k.split('+').includes(v)).map(k => otherHalf(k, v));
+const partnerText = (v, skip = []) => { const l = partners(v).filter(o => !skip.includes(o)).map(splitName); return l.length ? `${skip.length ? 'Also combines' : 'Combines'} with ${l.length > 1 ? l.slice(0, -1).join(', ') + ' or ' + l.at(-1) : l[0]}` : 'No combos'; };
 // A magic inside a combo is used up: it can't be learned or combined again this run.
-const usedUp = e => Object.keys(G.fus).some(k => k.split('+').includes(e));
+const usedUp = e => Object.keys(G.fus).some(k => partsOf(k).includes(e));
 // Once a magic is used up in a combo, its artifact names the combo it helps, so it doesn't read as offering the old magic
-const madeInto = k => ARTS[k].el && Object.keys(G.fus).find(c => c.split('+').includes(ARTS[k].el));
+const madeInto = k => ARTS[k].el && Object.keys(G.fus).find(c => partsOf(c).includes(ARTS[k].el));
 const artText = k => madeInto(k) ? `Your ${FUSE[madeInto(k)].name} deals 40% more damage` : ARTS[k].text;
+// Can this combo still happen this run? Not if a magic is used up or took its other split
+const canStill = k => !cursed('mono') && !G.fus[k] && k.split('+').every(v => !usedUp(HOME[v]) && (G.spells[HOME[v]]?.split || v) === v);
 const free = () => KEYS.filter(e => !usedUp(e)); // magics that can still be cast alone or combined
-const canFuse = () => cursed('mono') ? [] : Object.keys(FUSE).filter(k => !G.fus[k] && k.split('+').every(e => !usedUp(e) && G.spells[e]?.level >= MAX));
+// Combos this split would make with a split you already own
+const readyWith = v => Object.keys(FUSE).filter(k => k.split('+').includes(v) && canStill(k) && G.spells[HOME[otherHalf(k, v)]]?.split === otherHalf(k, v));
+const canFuse = () => Object.keys(FUSE).filter(k => canStill(k) && k.split('+').every(v => G.spells[HOME[v]]?.level >= MAX));
 const INFO = { ...SPELLS, ...FUSE, burst: { name: 'Level burst', color: '#f3ecd9' }, thorn: { name: 'Thorns', color: '#9fe08a' } };
 
 // Works out every number that upgrades and artifacts change.
@@ -674,11 +1309,11 @@ const refresh = () => {
   G.elem = {}; for (const k of KEYS) G.elem[k] = 1;
   for (const k of G.arts) if (ARTS[k].el) G.elem[ARTS[k].el] = 1.4;
   if (c('feud')) { G.elem[G.feud] *= 2; G.elem[OPPOSITE[G.feud]] *= .5; }
-  for (const k in G.spells) { const v = { level: G.spells[k].level, ...statsFor(k, G.spells[k].level) }; for (const f of ['width', 'blast', 'radius', 'size']) if (v[f]) v[f] *= G.area; G.spells[k] = v; }
+  for (const k in G.spells) { const { level, split } = G.spells[k], v = { level, split, ...statsFor(k, level, split) }; for (const f of ['width', 'blast', 'radius', 'size']) if (v[f]) v[f] *= G.area; G.spells[k] = v; }
   for (const k in G.fus) { const l = G.fus[k].level; G.fus[k] = { level: l, dmg: FUSE[k].dmg * 1.2 ** (l - 1) * (a('twin') ? 1.4 : 1) }; }
 };
 // The two maxed spells become one combo and stop casting on their own.
-const merge = key => { for (const e of key.split('+')) delete G.spells[e]; fuse(key); };
+const merge = key => { for (const e of partsOf(key)) { delete G.spells[e]; delete G.mem[e]; } fuse(key); };
 const fuse = key => { G.fus[key] = { level: (G.fus[key]?.level || 0) + 1 }; G.cds[key] ??= .3; G.dealt[key] ??= 0; refresh(); };
 
 const expFor = level => level === 1 ? 6 : Math.round(4 + level * 3.2 + level * level * .24);
@@ -720,10 +1355,10 @@ const startBoss = () => {
   for (const e of G.foes) { bits(e.x, e.y, FOES[e.type].color, 3); if (e.big) G.owed++; else if (onScreen(e)) dropGem(e.x, e.y, e.xp); } // giants come back later
   G.foes = []; G.spit = []; G.arena = { x: G.x, y: G.y, r: ARENA * (b.big ? 1.2 : 1), born: G.t };
   addFoe(b.type, 0, true);
-  const e = G.foes[0], hp = 900 * toughness(G.wave - 1) * (i ? 1 + i * .55 + i * i * .25 : .85) * (b.big ? 1.6 : 1) * (cursed('robber') ? 1.5 : 1);
-  Object.assign(e, { boss: b, tier: i, form: b.type, calls: 2, x: G.x, y: G.y - G.arena.r * .7, r: b.r, hp, full: hp, speed: b.speed, dmg: 16 * (1 + i * .35), xp: 40 + i * 25, cool: 1.4, act: 'walk', turn: 0, born: G.t });
+  const e = G.foes[0], hp = 900 * toughness(G.wave - 1) * (i ? 1 + i * .55 + i * i * .25 : .85) * (b.big ? 1.6 : 1) * (cursed('robber') ? 1.5 : 1) * HARDER[G.corrupt].hp;
+  Object.assign(e, { boss: b, tier: i, form: b.type, calls: 2, x: G.x, y: G.y - G.arena.r * .7, r: b.r, hp, full: hp, speed: b.speed * HARDER[G.corrupt].speed, dmg: 16 * (1 + i * .35), xp: 40 + i * 25, cool: 1.4, act: 'walk', turn: 0, born: G.t });
   G.boss = e;
-  say(b.name + ' has come');
+  say(b.name + (G.bossN === MAPS[G.map].ends ? ' has come. Win this and you win the map' : ' has come'));
 };
 const shoot = (x, y, a, v, dmg) => { if (G.spit.length < 220) G.spit.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 5, dmg }); };
 const warn = (x, y, r, t, dmg) => G.warns.push({ x, y, r, life: t, full: t, dmg });
@@ -764,10 +1399,12 @@ const bossMoves = (e, dt, dx, dy, d) => {
 const bossDown = e => {
   G.boss = null; G.arena = null; G.spit = []; G.warns = [];
   for (const o of G.foes) if (!o.dead) { o.dead = true; dropGem(o.x, o.y, o.xp); }
+  if (e.tier + 1 === MAPS[G.map].ends) { G.wonAt = G.t + 2.6; bits(e.x, e.y, '#ffd76a', 60, 420); say(e.boss.name + ' falls. You did it'); return; }
   G.gems.push({ x: e.x, y: e.y, chest: true });
   if (!cursed('miser')) G.gems.push({ x: e.x + (e.x > G.x ? 55 : -55), y: e.y, magnet: true });
   G.hp = Math.min(G.maxHp, G.hp + G.maxHp * .25); G.shake = calm ? 0 : 9;
   G.bossAt = Math.max(G.bossAt, G.t + 40);
+  if (G.map === 'endless' && (e.tier + 1) % SPREADS === 0 && G.corrupt < WORST) { G.corrupt++; G.spread = { x: e.x, y: e.y, t: G.t }; say('The corruption spreads'); return; }
   say(e.boss.name + ' falls. Open the chest');
 };
 const say = text => { $('banner').textContent = text; $('banner').style.opacity = 1; G.bannerOff = G.t + 2.4; };
@@ -778,9 +1415,9 @@ const stampAtOff = (img, x, y, size) => ctx.drawImage(img, x - size / 2, y - siz
 /* ---------- Spawning ---------- */
 const addFoe = (type, angle, big) => {
   const f = FOES[type], w = G.wave - 1, R = Math.hypot(view.w, view.h) / 2 + 40;
-  const hp = f.hp * toughness(w) * (big ? 14 : 1);
+  const H = HARDER[G.corrupt], hp = f.hp * toughness(w) * (big ? 14 : 1) * H.hp;
   G.foes.push({ type, big, x: G.x + Math.cos(angle) * R, y: G.y + Math.sin(angle) * R, hp, full: hp,
-    r: f.r * (big ? 2 : 1), speed: f.speed * rnd(.9, 1.1) * (big ? cursed('dinner') ? 1.19 : .85 : 1) * (1 + Math.min(.6, w * .015)),
+    r: f.r * (big ? 2 : 1), speed: f.speed * H.speed * rnd(.9, 1.1) * (big ? cursed('dinner') ? 1.19 : .85 : 1) * (1 + Math.min(.6, w * .015)),
     dmg: f.dmg * (big ? 1.6 : 1) * (1 + w * .07), xp: f.xp * (big ? 15 : 1) * (1 + Math.floor(w / 6)),
     kx: 0, ky: 0, freeze: 0, slow: 0, burn: 0, burnDmg: 0, burnTick: 0, flash: 0, stone: 0, shoot: rnd(1, 3), seed: rnd(0, 9) });
 };
@@ -811,9 +1448,10 @@ const startWave = () => {
 /* ---------- One tick of the game (1/60 s) ---------- */
 const step = dt => {
   G.t += dt;
-  if (!G.boss) G.wt += dt; // the wave clock waits while a boss is alive
+  if (G.wonAt && G.t >= G.wonAt) { G.mode = 'over'; return; }
+  if (!G.boss && !G.wonAt) G.wt += dt; // the wave clock waits while a boss is alive
   if (G.wt >= G.wave * WAVE) startWave();
-  if (G.mode === 'play' && !G.boss && G.t >= G.bossAt && !shopDue()) startBoss();
+  if (G.mode === 'play' && !G.boss && !G.wonAt && G.t >= G.bossAt && !shopDue()) startBoss();
   if (G.bannerOff && G.t > G.bannerOff) { $('banner').style.opacity = 0; G.bannerOff = 0; }
   for (const k of ['safe', 'hurt']) G[k] = Math.max(0, G[k] - dt);
   G.shake = Math.max(0, G.shake - dt * 25);
@@ -836,7 +1474,7 @@ const step = dt => {
   // spawning
   G.spawn -= dt;
   const want = Math.min(MAX_FOES, 20 + G.wave * 13);
-  if (!G.boss && G.spawn <= 0 && G.foes.length < want) {
+  if (!G.boss && !G.wonAt && G.spawn <= 0 && G.foes.length < want) {
     G.spawn = Math.max(.04, .58 * .9 ** G.wave);
     // half of them come from ahead, so running in a line isn't safe
     const from = () => G.moving && Math.random() < .5 ? Math.atan2(my, mx) + rnd(-.8, .8) : rnd(0, TAU);
@@ -856,7 +1494,12 @@ const step = dt => {
     e.flash = Math.max(0, e.flash - dt); e.freeze = Math.max(0, e.freeze - dt); e.slow = Math.max(0, e.slow - dt);
     if (e.burn > 0) {
       e.burn -= dt; e.burnTick -= dt;
-      if (e.burnTick <= 0) { e.burnTick = .5; hit(e, e.burnDmg * .5, 'fire', false); if (e.dead) continue; }
+      if (e.burnTick <= 0) { e.burnTick = .5; hit(e, e.burnDmg * .5, e.burnKey || 'fire', false); if (e.dead) continue; }
+    }
+    if (e.blight > 0) {
+      e.rot -= dt;
+      if (e.rot <= 0) { e.rot = .5; hit(e, e.shadow.dmg, 'dark', false); if (e.dead) continue; }
+      e.blight -= dt;
     }
     const dx = G.x - e.x, dy = G.y - e.y, d = Math.hypot(dx, dy) || 1;
     if (e.boss) {
@@ -866,10 +1509,11 @@ const step = dt => {
       continue;
     }
     if (d > far) { const a = Math.atan2(my, mx) + (ml > .05 ? rnd(-1, 1) : rnd(0, TAU)), R = far - 170; e.x = G.x + Math.cos(a) * R; e.y = G.y + Math.sin(a) * R; continue; }
-    let v = e.freeze > 0 ? 0 : e.speed * (e.slow > 0 ? .55 : 1);
+    e.root = Math.max(0, (e.root || 0) - dt); e.held = Math.max(0, (e.held || 0) - dt); e.dizzy = Math.max(0, (e.dizzy || 0) - dt); if (!(e.held > 0) || e.dizzy > 0) e.lift = 0;
+    let v = e.freeze > 0 || e.root > 0 || e.held > 0 ? 0 : e.speed * (e.slow > 0 ? .55 : 1);
     if (e.type === 'spitter' && !e.big) {
       if (d < 230) v *= -.5; else if (d < 270) v = 0;
-      if (e.freeze <= 0 && d < 420 && (e.shoot -= dt) <= 0) {
+      if (e.freeze <= 0 && !(e.held > 0) && d < 420 && (e.shoot -= dt) <= 0) {
         e.shoot = 3.2;
         if (G.spit.length < 50) G.spit.push({ x: e.x, y: e.y, vx: dx / d * 175, vy: dy / d * 175, life: 4, dmg: e.dmg });
       }
@@ -885,18 +1529,22 @@ const step = dt => {
       const ox = e.x - o.x, oy = e.y - o.y, od = Math.hypot(ox, oy) || 1, gap = (e.r + o.r) * .85 - od;
       if (gap > 0) { const k = gap * .16 * (e.big ? .1 : 1); e.x += ox / od * k; e.y += oy / od * k; }
     }
-    if (d < e.r + 9 && e.freeze <= 0) hurtPlayer(e.dmg);
+    if (d < e.r + 9 && e.freeze <= 0 && !(e.held > 0)) hurtPlayer(e.dmg);
     if (G.mode === 'over') return;
   }
   fillGrid();
 
   // spells
-  for (const key in cast) {
-    const s = G.spells[key]; if (!s) continue;
-    if ((G.cds[key] -= dt) <= 0) G.cds[key] = cast[key](s) === false ? .12 : s.cd * G.haste;
+  for (const key of KEYS) {
+    const s = G.spells[key]; if (!s || !(s.split || cast[key])) continue;
+    const v = splitOf(key);
+    v?.tick?.(s, dt, G.mem[key] ??= {});
+    if (v && !v.cast) continue;
+    if ((G.cds[key] -= dt) <= 0) G.cds[key] = (v || { cast: cast[key] }).cast(s) === false ? .12 : s.cd * G.haste;
   }
   for (const key in G.fus) {
     const F = FUSE[key];
+    F.tick?.(G.fus[key], dt, G.mem[key] ??= {}, key); if (!F.cast) continue;
     if (F.pet) { if (!G.pets[key]) { G.pets[key] = true; F.cast(G.fus[key], key); } }
     else if ((G.cds[key] -= dt) <= 0) G.cds[key] = F.cast(G.fus[key], key) === false ? .15 : F.cd * G.haste;
   }
@@ -998,6 +1646,7 @@ const step = dt => {
   for (const k of ['shots', 'pools', 'spit', 'bits', 'nums', 'bolts', 'blasts', 'warns', 'things']) G[k] = G[k].filter(alive);
 };
 const stones = s => {
+  if (s.split === 'sling') return (G.mem.earth?.rocks || []).map(r => [r.x, r.y]);
   const out = [];
   for (let i = 0; i < s.n; i++) { const a = G.spin + i * TAU / s.n; out.push([G.x + Math.cos(a) * s.orbit, G.y + Math.sin(a) * s.orbit]); }
   for (let i = 0; i < s.outer; i++) { const a = -G.spin * .7 + i * TAU / s.outer; out.push([G.x + Math.cos(a) * s.orbit * 1.95, G.y + Math.sin(a) * s.orbit * 1.95]); }
@@ -1013,10 +1662,18 @@ const glow = color => sheet(64, 64, c => {
 });
 const GLOW = Object.fromEntries([...KEYS.map(k => [k, glow(SPELLS[k].color)]), ['gem', glow('#9fe08a')], ['spit', glow('#e8d24a')], ['moon', glow('#cfe5c4')]]);
 
+const FLAME = ['#fff0bd', '#ffb04d', '#f0602c', '#8e2f22'].map(glow);
+// A puff of flame, q is its age from 0 to 1. Soft puffs run together into one fire.
+const flame = (c, x, y, r, q) => { c.globalAlpha = q < .55 ? .85 : .85 * (1 - q) / .45; stamp(FLAME[q < .22 ? 0 : q < .5 ? 1 : q < .8 ? 2 : 3], x, y, r * 3); };
+
+// Corruption, by step from 0 to 3
+const EYE = [['#fff3cf', '#1b0d12'], ['#ffe0ef', '#7a1146'], ['#ffb3d6', '#8c0f3e'], ['#ff6fae', '#fff0f7']], ROT = '#7b3fae', VEIN = ['', '#d0508f', '#ff5fa8', '#ff7ab8'];
+const mix = (a, b, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+let look = EYE[0];
 const eyes = (c, x, y, gap, r) => {
   for (const s of [-1, 1]) {
-    c.fillStyle = '#fff3cf'; c.beginPath(); c.ellipse(x + s * gap, y, r, r * 1.15, 0, 0, TAU); c.fill();
-    c.fillStyle = '#1b0d12'; c.beginPath(); c.arc(x + s * gap + r * .2, y + r * .15, r * .5, 0, TAU); c.fill();
+    c.fillStyle = look[0]; c.beginPath(); c.ellipse(x + s * gap, y, r, r * 1.15, 0, 0, TAU); c.fill();
+    c.fillStyle = look[1]; c.beginPath(); c.arc(x + s * gap + r * .2, y + r * .15, r * .5, 0, TAU); c.fill();
   }
 };
 // Each creature is drawn in a 100x100 box with its body about 80 wide.
@@ -1061,22 +1718,29 @@ const BODY = {
     c.fillStyle = col; c.beginPath(); c.arc(50, 45, 35, 0, TAU); c.fill();
     c.fillStyle = '#0002'; c.beginPath(); c.arc(50, 45, 35, .3, 2.8); c.fill();
     c.fillStyle = '#8b7730'; for (const [x, y, r] of [[27, 30, 6], [72, 26, 5], [76, 52, 4]]) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
-    c.fillStyle = '#fff3cf'; c.beginPath(); c.arc(50, 36, 13, 0, TAU); c.fill();
-    c.fillStyle = '#1b0d12'; c.beginPath(); c.arc(52, 37, 6, 0, TAU); c.fill();
+    c.fillStyle = look[0]; c.beginPath(); c.arc(50, 36, 13, 0, TAU); c.fill();
+    c.fillStyle = look[1]; c.beginPath(); c.arc(52, 37, 6, 0, TAU); c.fill();
     c.fillStyle = '#4a3d10'; c.beginPath(); c.arc(50, 62, 8, 0, TAU); c.fill();
   },
 };
 const tint = (img, color) => sheet(img.width, img.height, c => { c.drawImage(img, 0, 0); c.globalCompositeOperation = 'source-atop'; c.fillStyle = color; c.fillRect(0, 0, img.width, img.height); });
-const ART = Object.fromEntries(Object.keys(FOES).map(k => {
-  const normal = sheet(130, 130, c => { c.translate(5, 5); c.scale(1.2, 1.2); BODY[k](c, FOES[k].color); });
-  return [k, { normal, flash: tint(normal, '#ffffff99'), ice: tint(normal, '#a9ecffb0'), burn: tint(normal, '#ff8a3055') }];
-}));
 const ALL_BOSSES = [...BOSSES, ...BIG];
-const BOSS_ART = ALL_BOSSES.map(b => {
-  const normal = sheet(260, 260, c => { c.translate(10, 34); c.scale(2.2, 2.2); BODY[b.big ? 'wraith' : b.type](c, b.color, b.robe); const y = b.type === 'brute' ? 16 : 14;
-    c.fillStyle = '#ffd76a'; c.beginPath(); c.moveTo(32, y); c.lineTo(29, y - 20); c.lineTo(41, y - 10); c.lineTo(50, y - 25); c.lineTo(59, y - 10); c.lineTo(71, y - 20); c.lineTo(68, y); c.fill(); c.fillStyle = '#e2473f'; c.beginPath(); c.arc(50, y - 7, 3.5, 0, TAU); c.fill(); });
-  return { normal, flash: tint(normal, '#ffffff66'), ice: tint(normal, '#a9ecff80'), burn: tint(normal, '#ff8a3033') };
-});
+// Spikes behind the body, then glowing cracks across it. Each creature keeps the same ones every time.
+const SPIKES = { grub: [[22, 26, -.7], [80, 26, .7], [50, 14, 0], [35, 16, -.35], [67, 16, .35]], skitter: [[30, 34, -.8], [70, 34, .8], [50, 14, 0], [24, 52, -1.2], [76, 52, 1.2]], brute: [[16, 40, -1], [84, 40, 1], [50, 14, 0], [10, 58, -1.35], [90, 58, 1.35]], spitter: [[24, 22, -.8], [76, 22, .8], [50, 10, 0], [15, 42, -1.3], [85, 42, 1.3]], wraith: [[26, 34, -.9], [74, 34, .9], [50, 14, 0], [18, 54, -1.2], [82, 54, 1.2]] };
+const CRACKS = [[[18, 58], [28, 66], [24, 76], [36, 84]], [[84, 40], [74, 50], [80, 60], [70, 72]], [[40, 14], [36, 24], [44, 30]], [[56, 82], [62, 74], [58, 68]], [[12, 46], [22, 44], [28, 34]]];
+const creature = (c, kind, color, robe, n) => {
+  if (n) for (const [x, y, a] of SPIKES[kind].slice(0, n * 2 - 1)) { const L = 13 + n * 4; c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = '#2a1038'; c.beginPath(); c.moveTo(-8, 8); c.lineTo(0, -L); c.lineTo(8, 8); c.fill(); c.fillStyle = mix('#5a2a7a', VEIN[n], .25 * n); c.beginPath(); c.moveTo(-3, 6); c.lineTo(0, -L + 3); c.lineTo(5, 6); c.fill(); c.restore(); }
+  look = EYE[n]; BODY[kind](c, n ? mix(color, ROT, [0, .3, .52, .66][n]) : color, n && robe ? mix(robe, '#1c0a26', .25 * n) : robe); look = EYE[0]; if (!n) return;
+  c.save(); c.globalCompositeOperation = 'source-atop'; c.lineCap = c.lineJoin = 'round';
+  for (const [col, w] of [['#2a103899', 5 + n], [VEIN[n], 1.2 + n * .55]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); for (const p of CRACKS.slice(0, n + 2)) p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); } c.restore();
+};
+const crown = (c, b) => { const y = b.type === 'brute' ? 16 : 14; c.fillStyle = '#ffd76a'; c.beginPath(); c.moveTo(32, y); c.lineTo(29, y - 20); c.lineTo(41, y - 10); c.lineTo(50, y - 25); c.lineTo(59, y - 10); c.lineTo(71, y - 20); c.lineTo(68, y); c.fill(); c.fillStyle = '#e2473f'; c.beginPath(); c.arc(50, y - 7, 3.5, 0, TAU); c.fill(); };
+const states = (normal, flash, ice, burn, dark) => ({ normal, flash: tint(normal, flash), ice: tint(normal, ice), burn: tint(normal, burn), dark: tint(normal, dark) });
+const gallery = []; // pictures for each step of corruption, made the first time they're needed
+const artFor = n => gallery[n] ??= {
+  foes: Object.fromEntries(Object.keys(FOES).map(k => [k, states(sheet(150, 150, c => { c.translate(15, 20); c.scale(1.2, 1.2); creature(c, k, FOES[k].color, null, n); }), '#ffffff99', '#a9ecffb0', '#ff8a3055', '#25104ab8')])),
+  bosses: ALL_BOSSES.map(b => states(sheet(260, 260, c => { c.translate(20, 42); c.scale(2.1, 2.1); creature(c, b.big ? 'wraith' : b.type, b.color, b.robe, n); crown(c, b); }), '#ffffff66', '#a9ecff80', '#ff8a3033', '#25104a80')),
+};
 const mage = sheet(120, 150, c => {
   c.translate(60, 0);
   c.strokeStyle = '#8a5a35'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(39, 138); c.lineTo(35, 40); c.stroke();
@@ -1089,16 +1753,18 @@ const mage = sheet(120, 150, c => {
   c.beginPath(); c.moveTo(-22, 70); c.lineTo(-48, 98); c.lineTo(-34, 102); c.lineTo(-12, 78); c.fill();
   c.fillStyle = '#ffe9a8'; c.beginPath(); c.moveTo(35, 18); c.lineTo(44, 32); c.lineTo(35, 46); c.lineTo(26, 32); c.fill();
 });
+const ghostMage = tint(mage, '#b35cffa0'), shadowMage = tint(mage, '#1d0f38d8');
 const rock = sheet(80, 80, c => {
   c.fillStyle = '#b57f45'; c.beginPath(); c.moveTo(8, 48); c.lineTo(14, 20); c.lineTo(38, 5); c.lineTo(66, 16); c.lineTo(74, 46); c.lineTo(56, 72); c.lineTo(24, 73); c.fill();
   c.fillStyle = '#e0ae72'; c.beginPath(); c.moveTo(14, 20); c.lineTo(38, 5); c.lineTo(66, 16); c.lineTo(42, 32); c.fill();
   c.fillStyle = '#8a5b2e'; c.beginPath(); c.moveTo(42, 32); c.lineTo(66, 16); c.lineTo(74, 46); c.lineTo(56, 72); c.fill();
 });
 const TILE = 640;
+// Draws near the edges on both sides, so that the tile repeats without a seam
+const wrapper = c => (x, y, r, f) => { for (const ox of [-TILE, 0, TILE]) for (const oy of [-TILE, 0, TILE]) if (x + ox > -r && x + ox < TILE + r && y + oy > -r && y + oy < TILE + r) { c.save(); c.translate(x + ox, y + oy); f(); c.restore(); } };
 const ground = sheet(TILE, TILE, c => {
   c.fillStyle = '#1b2d25'; c.fillRect(0, 0, TILE, TILE);
-  // draw near the edges on both sides, so that the tile repeats without a seam
-  const wrap = (x, y, r, f) => { for (const ox of [-TILE, 0, TILE]) for (const oy of [-TILE, 0, TILE]) if (x + ox > -r && x + ox < TILE + r && y + oy > -r && y + oy < TILE + r) { c.save(); c.translate(x + ox, y + oy); f(); c.restore(); } };
+  const wrap = wrapper(c);
   let seed = 7; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   for (let i = 0; i < 26; i++) { const r = 40 + R() * 80, col = R() < .5 ? '#20362c' : '#172820'; wrap(R() * TILE, R() * TILE, r * 1.3, () => { c.fillStyle = col; c.beginPath(); c.ellipse(0, 0, r * 1.3, r * .7, 0, 0, TAU); c.fill(); }); }
   for (let i = 0; i < 90; i++) { const h = 7 + R() * 9, col = R() < .3 ? '#4a6b4d' : '#30503f'; wrap(R() * TILE, R() * TILE, 20, () => { c.strokeStyle = col; c.lineWidth = 2; c.lineCap = 'round'; for (const b of [-.5, 0, .5]) { c.beginPath(); c.moveTo(b * 6, 0); c.quadraticCurveTo(b * 8, -h * .6, b * 16, -h); c.stroke(); } }); }
@@ -1106,23 +1772,44 @@ const ground = sheet(TILE, TILE, c => {
   for (let i = 0; i < 14; i++) wrap(R() * TILE, R() * TILE, 10, () => { c.fillStyle = '#d9d3b4'; for (let a = 0; a < 5; a++) { c.beginPath(); c.arc(Math.cos(a * TAU / 5) * 3, Math.sin(a * TAU / 5) * 3, 1.900, 0, TAU); c.fill(); } });
 });
 
+// The same ground, taken over by the corruption: a sick colour, then puddles, veins and thorns
+const grounds = [ground], groundFor = n => grounds[n] ??= sheet(TILE, TILE, c => {
+  c.drawImage(ground, 0, 0); c.globalCompositeOperation = 'color'; c.globalAlpha = [0, .5, .85, 1][n]; c.fillStyle = ['', '#5a3566', '#5b2a66', '#64224f'][n]; c.fillRect(0, 0, TILE, TILE);
+  c.globalCompositeOperation = 'multiply'; c.globalAlpha = [0, .25, .4, .5][n]; c.fillStyle = '#6d4a86'; c.fillRect(0, 0, TILE, TILE); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+  const wrap = wrapper(c); let seed = 31; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647; c.lineCap = c.lineJoin = 'round';
+  for (let i = 0; i < [0, 3, 6, 9][n]; i++) { const r = 24 + R() * 30, a = R() * TAU; wrap(R() * TILE, R() * TILE, r * 2, () => { for (const [k, col] of [[1.16, '#431a4c'], [1, '#160a1e']]) { c.fillStyle = col; c.beginPath(); for (let j = 0; j <= 24; j++) { const b = j * TAU / 24, q = r * k * (1 + .16 * Math.sin(b * 3 + a) + .08 * Math.sin(b * 5 - a)); c.lineTo(Math.cos(b) * q * 1.5, Math.sin(b) * q * .75); } c.fill(); } c.strokeStyle = '#7d3f93'; c.lineWidth = 2; c.beginPath(); c.ellipse(-r * .3, -r * .2, r * .6, r * .24, 0, 3.4, 5.2); c.stroke(); }); }
+  for (let i = 0; i < [0, 5, 9, 14][n]; i++) {
+    const lines = [], walk = (x, y, a, left, w) => { const p = [[x, y]]; for (let j = 0; j < left; j++) { a += (R() - .5) * 1.1; x += Math.cos(a) * 17; y += Math.sin(a) * 13; p.push([x, y]); if (w > 1.5 && R() < .3) walk(x, y, a + (R() < .5 ? -1 : 1), Math.ceil((left - j) * .5), w * .6); } lines.push([p, w]); };
+    walk(0, 0, R() * TAU, 5 + Math.floor(R() * 5), 2 + n * .5);
+    wrap(R() * TILE, R() * TILE, 190, () => { for (const [col, more, o] of [['#12081a', 6, .8], [['', '#8c3566', '#b8407a', '#d8488a'][n], 0, .85]]) for (const [p, w] of lines) { c.globalAlpha = o; c.strokeStyle = col; c.lineWidth = w + more; c.beginPath(); p.forEach(([x, y], j) => j ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); } c.globalAlpha = 1; });
+  }
+  for (let i = 0; i < [0, 3, 8, 14][n]; i++) { const h = 20 + R() * 20; wrap(R() * TILE, R() * TILE, 60, () => { c.fillStyle = '#0d0614'; c.beginPath(); c.ellipse(0, 3, 24, 7, 0, 0, TAU); c.fill(); for (const [x, a, k] of [[-10, -.5, .7], [10, .45, .75], [0, -.05, 1]]) { c.save(); c.translate(x, 2); c.rotate(a); c.fillStyle = '#2d143a'; c.beginPath(); c.moveTo(-6, 0); c.quadraticCurveTo(-3, -h * k * .5, 2, -h * k); c.quadraticCurveTo(3, -h * k * .4, 6, 0); c.fill(); c.fillStyle = '#6a3380'; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(1, -h * k * .5, 2, -h * k); c.quadraticCurveTo(3, -h * k * .4, 6, 0); c.fill(); c.restore(); } }); }
+});
+const SPREAD_TIME = 4;
+
 /* ---------- Drawing a frame ---------- */
-const cv = $('cv'), ctx = cv.getContext('2d');
+let sharp = 2; // most canvas pixels per screen pixel, lowered by keepUp on slow devices
+const cv = $('cv'), ctx = cv.getContext('2d', { alpha: false });
 const resize = () => {
-  const w = innerWidth || 1, h = innerHeight || 1, d = Math.min(devicePixelRatio || 1, 2);
+  const w = innerWidth || 1, h = innerHeight || 1, d = Math.min(devicePixelRatio || 1, sharp);
   cv.width = Math.round(w * d); cv.height = Math.round(h * d);
   const s = clamp(Math.sqrt(w * h / (1050 * 700)), .62, 2);
   view = { w: w / s, h: h / s, s: s * d };
 };
 addEventListener('resize', () => { resize(); if (G) draw(); });
 
+const paintSplits = (c, low) => { if (low) { for (const k in G.spells) splitOf(k)?.back?.(c, G.spells[k], G.mem[k] || {}); for (const k in G.fus) FUSE[k].back?.(c, G.fus[k], G.mem[k] || {}); } for (const k in G.spells) { const v = splitOf(k); if (v?.paint && !!v.low === low) v.paint(c, G.spells[k], G.mem[k] || {}); } for (const k in G.fus) { const v = FUSE[k]; if (v.paint && !!v.low === low) v.paint(c, G.fus[k], G.mem[k] || {}); } };
 const stamp = (img, x, y, size) => ctx.drawImage(img, x - size / 2, y - size / 2, size, size);
 const draw = () => {
   const c = ctx, jx = rnd(-1, 1) * G.shake, jy = rnd(-1, 1) * G.shake;
   const left = G.x - view.w / 2 + jx, top = G.y - view.h * (G.mode === 'demo' ? .86 : .5) + jy; // on the start screen the mage stands below the cards
   c.setTransform(view.s, 0, 0, view.s, -left * view.s, -top * view.s);
-  for (let x = Math.floor(left / TILE) * TILE; x < left + view.w; x += TILE)
-    for (let y = Math.floor(top / TILE) * TILE; y < top + view.h; y += TILE) c.drawImage(ground, x, y, TILE + .5, TILE + .5);
+  const tiles = img => { for (let x = Math.floor(left / TILE) * TILE; x < left + view.w; x += TILE) for (let y = Math.floor(top / TILE) * TILE; y < top + view.h; y += TILE) c.drawImage(img, x, y, TILE + .5, TILE + .5); };
+  const S = G.spread, q = S ? (G.t - S.t) / SPREAD_TIME : 1; tiles(groundFor(q < 1 ? G.corrupt - 1 : G.corrupt));
+  if (q < 1) { // the corruption washes out from where the boss fell
+    const R = q * q * (view.w + view.h) + 40, edge = () => { c.beginPath(); for (let i = 0; i <= 60; i++) { const a = i * TAU / 60, d = R * (1 + .05 * Math.sin(a * 7 + G.t * 3) + .03 * Math.sin(a * 13 - G.t * 4)); c.lineTo(S.x + Math.cos(a) * d, S.y + Math.sin(a) * d); } };
+    c.save(); edge(); c.clip(); tiles(groundFor(G.corrupt)); c.restore(); edge(); c.globalAlpha = .35; c.strokeStyle = '#d0508f'; c.lineWidth = 22; c.stroke(); c.globalAlpha = .9; c.strokeStyle = '#ff9ccb'; c.lineWidth = 5; c.stroke(); c.globalAlpha = 1;
+  }
   const seen = (o, m = 60) => o.x > left - m && o.x < left + view.w + m && o.y > top - m && o.y < top + view.h + m;
 
   c.globalCompositeOperation = 'lighter';
@@ -1139,6 +1826,7 @@ const draw = () => {
   for (const w of G.warns) { disc(c, w.x, w.y, w.r, '#e2473f', .22); disc(c, w.x, w.y, w.r * (1 - w.life / w.full), '#e2473f', .35); c.strokeStyle = '#ff8a7a'; c.lineWidth = 3; c.beginPath(); c.arc(w.x, w.y, w.r, 0, TAU); c.stroke(); }
   if (G.boss?.act === 'aim' && G.boss.form === 'grub') { c.save(); c.translate(G.boss.x, G.boss.y); c.rotate(G.boss.aim); c.fillStyle = '#e2473f55'; c.fillRect(0, -G.boss.r * .8, 400, G.boss.r * 1.6); c.restore(); }
   for (const o of G.things) if (o.low) o.draw(c);
+  paintSplits(c, true);
 
   for (const g of G.gems) if (seen(g)) {
     if (g.coin) { const q = g.coin > 1 ? 10 : 6.5, w = Math.abs(Math.cos(G.t * 3 + g.x)) * .75 + .25; c.fillStyle = '#7a4d12'; c.beginPath(); c.ellipse(g.x, g.y + 1.5, q * w, q, 0, 0, TAU); c.fill(); c.fillStyle = '#ffc93c'; c.beginPath(); c.ellipse(g.x, g.y, q * w, q, 0, 0, TAU); c.fill(); c.fillStyle = '#c98516'; c.fillRect(g.x - q * w * .28, g.y - q * .45, q * w * .56, q * .9); continue; }
@@ -1155,7 +1843,7 @@ const draw = () => {
   for (const e of G.foes) if (seen(e)) { c.moveTo(e.x + e.r, e.y + e.r * .9); c.ellipse(e.x, e.y + e.r * .9, e.r, e.r * .35, 0, 0, TAU); }
   c.moveTo(G.x + 15, G.y + 17); c.ellipse(G.x, G.y + 17, 15, 5, 0, 0, TAU); c.fill();
 
-  const list = G.foes.filter(e => seen(e)).sort((a, b) => a.y - b.y);
+  const art = artFor(G.corrupt), list = G.foes.filter(e => seen(e)).sort((a, b) => a.y - b.y);
   let mageDrawn = false;
   const drawMage = () => {
     mageDrawn = true;
@@ -1167,16 +1855,19 @@ const draw = () => {
   };
   for (const e of list) {
     if (!mageDrawn && e.y > G.y) drawMage();
-    const a = e.boss ? BOSS_ART[ALL_BOSSES.indexOf(e.boss)] : ART[e.type], img = e.flash > 0 ? a.flash : e.freeze > 0 ? a.ice : e.burn > 0 ? a.burn : a.normal;
-    const wob = e.freeze > 0 ? 0 : Math.sin(G.t * (e.type === 'skitter' ? 18 : 8) + e.seed) * .08, size = e.r * 2.9;
-    c.save(); c.translate(e.x, e.y + e.r * .9); c.scale((e.x < G.x ? 1 : -1) * (1 + wob), 1 - wob);
-    c.drawImage(img, -size / 2, -size * .9, size, size); c.restore();
+    const a = e.boss ? art.bosses[ALL_BOSSES.indexOf(e.boss)] : art.foes[e.type], img = e.flash > 0 ? a.flash : e.freeze > 0 ? a.ice : e.blight > 0 ? a.dark : e.burn > 0 ? a.burn : a.normal;
+    const wob = e.freeze > 0 ? 0 : Math.sin(G.t * (e.type === 'skitter' ? 18 : 8) + e.seed) * .08, size = e.r * (e.boss ? 2.9 * 2.2 / 2.1 : 2.9 * 150 / 130), foot = e.boss ? .9 : .9 - .013;
+    c.save(); c.translate(e.x, e.y + e.r * .9 - (e.lift || 0)); c.scale((e.x < G.x ? 1 : -1) * (1 + wob), 1 - wob);
+    c.drawImage(img, -size / 2, -size * foot, size, size); c.restore();
+    if (e.blight > 0) { c.fillStyle = '#9d7bff'; for (let i = 0; i < 3; i++) { const q = (G.t * 1.3 + e.seed + i / 3) % 1, x = e.x + (i - 1) * e.r * .7, y = e.y - e.r * (.5 + q * 1.3), w = (1 - q) * (3 + e.r * .16); c.globalAlpha = (1 - q) * .9; c.beginPath(); c.moveTo(x - w, y); c.quadraticCurveTo(x - w * .2, y - w, x, y - w * 3); c.quadraticCurveTo(x + w * .2, y - w, x + w, y); c.arc(x, y, w, 0, Math.PI); c.fill(); } c.globalAlpha = 1; }
+    if (e.dizzy > 0) for (let i = 0; i < 3; i++) { const b = G.t * 5 + i * TAU / 3; disc(c, e.x + Math.cos(b) * e.r * .9, e.y - e.r * 1.6 + Math.sin(b) * 4, 3, '#ffe9a8'); }
     if (e.big && !e.boss) { c.fillStyle = '#0a120f'; c.fillRect(e.x - 32, e.y - e.r * 2, 64, 7); c.fillStyle = '#e2473f'; c.fillRect(e.x - 31, e.y - e.r * 2 + 1, 62 * Math.max(0, e.hp / e.full), 5); }
   }
   if (!mageDrawn) drawMage();
 
   for (const o of G.things) if (!o.low) o.draw(c);
-  if (G.spells.earth) for (const [x, y] of stones(G.spells.earth)) {
+  paintSplits(c, false);
+  if (G.spells.earth) for (const [x, y] of stones(G.spells.earth)) if (seen({ x, y })) {
     const r = G.spells.earth.size;
     c.fillStyle = '#0005'; c.beginPath(); c.ellipse(x, y + r * 1.2, r, r * .4, 0, 0, TAU); c.fill();
     c.save(); c.translate(x, y); c.rotate(G.spin * 1.5); stampAt(rock, r * 2.3); c.restore();
@@ -1229,6 +1920,7 @@ const draw = () => {
   c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
 
   for (const b of G.bits) { c.globalAlpha = Math.min(1, b.life * 3); c.fillStyle = b.color; c.fillRect(b.x - b.r / 2, b.y - b.r / 2, b.r, b.r); }
+  if (G.corrupt) for (let i = 0; i < 8 * G.corrupt; i++) { const w = view.w + 40, h = view.h + 40, x = (i * 211.7 + G.t * (9 + i % 5 * 4) - left) % w, y = (i * 137.3 - G.t * (14 + i % 4 * 6) - top) % h; disc(c, left - 20 + (x + w) % w, top - 20 + (y + h) % h, 1.6 + i % 3 * .8, VEIN[G.corrupt], .3 + .25 * Math.sin(G.t * 2 + i)); }
   c.textAlign = 'center'; c.font = '800 15px "Alegreya Sans",sans-serif'; c.lineWidth = 3; c.strokeStyle = '#0a120fcc'; c.lineJoin = 'round';
   for (const n of G.nums) { c.font = `800 ${n.crit ? 23 : 15}px "Alegreya Sans",sans-serif`; c.globalAlpha = Math.min(1, n.life * 3); c.strokeText(n.n, n.x, n.y); c.fillStyle = n.color; c.fillText(n.n, n.x, n.y); }
   c.globalAlpha = 1;
@@ -1263,17 +1955,29 @@ const showOwned = () => { $('own').innerHTML = Object.keys(G.spells).map(k => `<
 const show = id => { for (const s of ['start', 'level', 'paused', 'list', 'shop', 'over']) $(s).hidden = s !== id; $('hud').hidden = G.mode === 'demo'; };
 const card = (id, k, color, name, small, text, combo) => `<button class="card${combo ? ' ' + (combo === true ? 'combo' : combo) : ''}" style="--c:${color}" data-pick="${id}">${icon(k, color)}<b>${name}${small ? `<small>${small}</small>` : ''}</b><span>${text}</span></button>`;
 
+// Classic maps open one at a time: beat a map to unlock the next. Endless is always open.
+const NEEDS = { map2: 'map1', map3: 'map2' };
+const beaten = k => !!best[k]?.won || (k === 'map1' && !!best.map2?.won); // beating a later map counts for the ones before it
+const isOpen = k => !NEEDS[k] || beaten(NEEDS[k]) || beaten(k);
+const standing = k => { const b = best[k]; return !isOpen(k) ? 'Beat ' + MAPS[NEEDS[k]].name : !b ? (k === 'endless' ? 'No limit' : `${MAPS[k].ends * BOSS_EVERY / 60} minutes`) : b.won ? 'Beaten' : 'Best ' + clock(b.t); };
+const drawMaps = () => {
+  if (!isOpen(picked)) picked = 'map1';
+  G.corrupt = MAPS[picked].corrupt; // the scene behind the menu shows the chosen map
+  $('maps').innerHTML = Object.keys(MAPS).map(k => `<button role="radio" aria-checked="${k === picked}" data-map="${k}" ${isOpen(k) ? '' : 'disabled'}>${MAPS[k].name}<small>${standing(k)}</small></button>`).join('');
+  $('mapText').textContent = MAPS[picked].text; const b = best[picked];
+  $('best').textContent = b ? `${b.won ? 'Beaten' : 'Best run: ' + clock(b.t)}, wave ${b.wave}, ${b.kills} slain` : '';
+};
+const pickMap = k => { if (!isOpen(k)) return; picked = k; try { localStorage.setItem('og-map', k); } catch {} drawMaps(); if (calm) draw(); };
 const toStart = () => {
   setup(); stick = null;
   for (const k of KEYS) { learn(k); learn(k); learn(k); }
   G.base = .5; refresh(); G.wave = 5; G.t = 121; G.wt = -1e9;
   G.input = g => [Math.cos(g.t * .4) * .6, Math.sin(g.t * .4) * .6];
   for (let i = 0; i < 420; i++) { if (G.t > 145) G.t = 121; step(1 / 60); }
-  $('best').textContent = best ? `Best run: ${clock(best.t)}, wave ${best.wave}, ${best.kills} slain` : '';
-  show('start');
+  drawMaps(); show('start');
 };
-const begin = key => {
-  setup(); G.mode = 'play'; learn(key); showOwned(); show(null); hud();
+const begin = (key, map = 'endless') => {
+  setup(); G.map = map; G.corrupt = MAPS[map].corrupt; G.mode = 'play'; learn(key); showOwned(); show(null); hud();
   if (document.activeElement) document.activeElement.blur();
 };
 let openedAt = 0, options = [];
@@ -1285,14 +1989,27 @@ const describe = id => {
   if (kind === 'art') { const a = ARTS[k]; return card(id, ARTS[k].icon, a.color, a.name, '', artText(k)); }
   if (kind === 'curse') return card(id, CURSES[k].icon, CURSE_RED, CURSES[k].name, 'Curse', curseLines(k), 'curse');
   if (kind === 'stat') { const a = STATS[k]; return card(id, a.icon, a.color, a.name, `${(G.stats[k] || 0) + 1} of ${STAT_MAX}`, a.text); }
-  if (kind === 'fuse') { const f = FUSE[k], l = G.fus[k]?.level || 0; return card(id, k, f.color, f.name, l ? `Level ${l + 1}` : 'New combo', l ? f.up : `${f.text} Uses up ${k.split('+').map(e => SPELLS[e].name).join(' and ')} for this run.`, !l); }
+  if (kind === 'fuse') { const f = FUSE[k], l = G.fus[k]?.level || 0; return card(id, k, f.color, f.name, l ? `Level ${l + 1}` : 'New combo', l ? f.up : `${f.text} Uses up ${k.split('+').map(splitName).join(' and ')}.`, !l); }
+  if (kind === 'split') { const [e, v] = k.split('.'); const made = readyWith(v); return card(id, e, SPELLS[e].color, SPLITS[e][v].name, `Level ${SPLIT_AT}`, `${SPLITS[e][v].text}${made.map(m => `<em class="makes">Makes ${FUSE[m].name} with your ${splitName(otherHalf(m, v))}, once both are level ${MAX}</em>`).join('')}${made.length < partners(v).length ? `<em class="mates">${made.length ? partnerText(v, made.map(m => otherHalf(m, v))) : partnerText(v)}</em>` : ''}`, made.length && 'match'); }
   const l = G.spells[k]?.level || 0, s = SPELLS[k];
-  return card(id, k, s.color, s.name, l ? `Level ${l + 1}` : 'New', l ? s.ups[l - 1][0] : s.start);
+  return card(id, k, s.color, nameOf(k), l ? `Level ${l + 1}` : 'New', l ? nextUp(k) : s.start, l === SPLIT_AT - 1 && 'evolve');
+};
+// What the next level of a magic you own does
+const nextUp = k => {
+  const { level, split } = G.spells[k];
+  return level === SPLIT_AT - 1 ? `Evolves. Choose ${Object.values(SPLITS[k]).map(v => v.name).join(' or ')}` : split ? SPLITS[k][split].ups[level - SPLIT_AT][0] : SPELLS[k].ups[level - 1][0];
+};
+// Level 5: the magic becomes one of its two splits. There's no skipping, because the level is already chosen.
+const offerSplit = () => {
+  const k = G.evolve; asking = 'split'; options = Object.keys(SPLITS[k]).map(v => `split:${k}.${v}`);
+  G.mode = 'level'; stick = null; openedAt = performance.now();
+  $('lvlTitle').textContent = `${SPELLS[k].name} evolves`; $('picks').innerHTML = options.map(describe).join(''); $('picks').classList.add('two'); $('skip').hidden = true;
+  $('hint').textContent = 'Choose one. It stays this way for the rest of the run.'; show('level'); hud();
 };
 const refund = () => Math.ceil(expFor(Math.max(1, asking === 'level' ? G.lvl - G.pending : G.lvl - 1)) * .5);
 let asking = 'level'; // what the open screen is for: 'art', 'skill' or 'level'
 const offer = (kind, title, list, curse = []) => {
-  asking = kind; options = list;
+  asking = kind; options = list; $('picks').classList.remove('two'); $('skip').hidden = false;
   for (const x of ['power:', 'wind:']) if (options.length < 3 && kind !== 'second') options.push(x);
   options.push(...curse);
   G.mode = 'level'; stick = null; openedAt = performance.now();
@@ -1303,7 +2020,8 @@ const offer = (kind, title, list, curse = []) => {
 // Three choices: any combo you have earned, then a mix of magic and stats.
 const skills = () => {
   const list = shuffle(canFuse()).slice(0, 2).map(k => 'fuse:' + k), owned = Object.keys(G.spells).length;
-  const magic = [...free().filter(k => (G.spells[k]?.level || 0) < MAX).map(k => ['spell:' + k, G.spells[k] ? 2 : owned < 3 ? 1 : .35]),
+  const fresh = Math.min(1, 4 / free().filter(k => !G.spells[k]).length); // having many magics to find doesn't crowd out the ones you own
+  const magic = [...free().filter(k => (G.spells[k]?.level || 0) < MAX).map(k => ['spell:' + k, G.spells[k] ? 2 : (owned < 3 ? 1 : .35) * fresh]),
     ...Object.keys(G.fus).filter(k => G.fus[k].level < FUSE_MAX).map(k => ['fuse:' + k, 1.5])];
   const stats = Object.keys(STATS).filter(k => (G.stats[k] || 0) < STAT_MAX).map(k => ['stat:' + k, 1]);
   const draw = l => { let n = Math.random() * l.reduce((a, x) => a + x[1], 0), i = 0; while (i < l.length - 1 && (n -= l[i][1]) > 0) i++; return l.splice(i, 1)[0][0]; };
@@ -1342,10 +2060,11 @@ const tickShop = dt => {
 // Blindfold: two random upgrades, with no screen.
 const blindLevel = () => {
   const got = [];
-  for (let i = 0; i < 2; i++) { const l = skills(), id = l[Math.floor(Math.random() * l.length)] || 'power:', [kind, k] = id.split(':'); take(id); refresh(); got.push(kind === 'power' ? 'Overcharge' : kind === 'stat' ? STATS[k].name : INFO[k].name); }
+  for (let i = 0; i < 2; i++) { const l = skills(), id = l[Math.floor(Math.random() * l.length)] || 'power:', [kind, k] = id.split(':'); take(id); refresh(); got.push(kind === 'power' ? 'Overcharge' : kind === 'stat' ? STATS[k].name : G.spells[k] ? nameOf(k) : INFO[k].name); }
   G.pending--; G.safe = Math.max(G.safe, .6); showOwned(); say(got.join(' and '));
 };
 const nextScreen = () => {
+  if (G.evolve) { offerSplit(); return true; }
   if (cursed('blind') && !G.chests && !G.picks) while (G.pending > 0) blindLevel();
   if (G.chests > 0) openChest(); else if (G.picks > 0) offer('skill', "The giant's chest", skills()); else if (G.pending > 0) levelUp(); else return false;
   return true;
@@ -1358,24 +2077,28 @@ const take = id => {
   else if (kind === 'curse') takeCurse(k);
   else if (kind === 'stat') G.stats[k] = (G.stats[k] || 0) + 1;
   else if (kind === 'fuse') G.fus[k] ? fuse(k) : merge(k);
+  else if (kind === 'split') { learn(...k.split('.')); G.evolve = null; }
+  else if (G.spells[k]?.level === SPLIT_AT - 1 && !cursed('blind')) G.evolve = k;
   else for (let i = G.spells[k] || !G.arts.includes('knot') ? 1 : 3; i > 0; i--) learn(k);
 };
 const choose = id => {
-  if (G.mode !== 'level' || !(id === 'skip' || options.includes(id)) || performance.now() - openedAt < 250) return;
+  if (G.mode !== 'level' || !((id === 'skip' && asking !== 'split') || options.includes(id)) || performance.now() - openedAt < 250) return;
   const two = asking === 'art' && cursed('robber') && id !== 'skip'; // Grave robber: a second card from this chest
   if (id !== 'skip') take(id); else if (asking !== 'second') G.xp += refund();
   refresh(); showOwned();
   if (two) return offer('second', 'Take one more', options.filter(o => o !== id && !(o === 'art:lode' && cursed('miser'))));
-  if (asking === 'art' || asking === 'second') G.chests--; else if (asking === 'skill') G.picks--; else G.pending--;
+  if (asking === 'split') bits(G.x, G.y, SPELLS[id.slice(6).split('.')[0]].color, 40, 320); else if (asking === 'art' || asking === 'second') G.chests--; else if (asking === 'skill') G.picks--; else G.pending--;
   G.safe = Math.max(G.safe, .6);
   if (nextScreen()) return;
   G.mode = 'play'; show(null); if (G.burst) burst();
 };
 const finish = () => {
   stick = null; hud();
-  const record = !best || G.t > best.t;
-  if (record) { best = { t: G.t, wave: G.wave, kills: G.kills }; try { localStorage.setItem('og-best', JSON.stringify(best)); } catch {} }
-  $('sum').textContent = `You lasted ${clock(G.t)}, reached wave ${G.wave} and level ${G.lvl}, and slew ${G.kills}.${record ? ' New best run!' : ''}`;
+  const next = NEXT_MAP[G.map], wasOpen = !next || isOpen(next), won = !!G.wonAt, old = best[G.map], record = !old || (won ? !old.won || G.kills > old.kills : !old.won && G.t > old.t);
+  if (record) { best[G.map] = { t: G.t, wave: G.wave, kills: G.kills, won }; try { localStorage.setItem('og-best', JSON.stringify(best)); } catch {} }
+  $('overTitle').textContent = won ? `You beat ${MAPS[G.map].name}${wasOpen ? '' : ` and unlocked ${MAPS[next].name}`}` : 'The swarm got you';
+  $('next').hidden = !won; if (won) $('next').textContent = 'Go to ' + MAPS[NEXT_MAP[G.map]].name;
+  $('sum').textContent = `${MAPS[G.map].name}. You ${won ? 'won in' : 'lasted'} ${clock(G.t)}, reached wave ${G.wave} and level ${G.lvl}, and slew ${G.kills}.${record && old ? ' New best run!' : ''}`;
   const rows = Object.entries(G.dealt).sort((a, b) => b[1] - a[1]), top = rows[0]?.[1] || 1;
   $('dmg').innerHTML = '<p>Damage by spell</p>' + rows.map(([k, v]) => `<div style="--c:${INFO[k].color}"><b>${INFO[k].name}</b><i style="width:${Math.max(2, v / top * 100)}%"></i><em>${Math.round(v).toLocaleString()}</em></div>`).join('');
   show('over'); openedAt = performance.now();
@@ -1383,26 +2106,28 @@ const finish = () => {
 const pause = () => { if (G.mode === 'play') { G.mode = 'paused'; stick = null; keys.clear(); showPaused(); } };
 const pct = v => Math.round(v * 100) + '%';
 const line = (ic, c, name, text) => `<div>${icon(ic, c)}<span><b>${name}</b>${text}</span></div>`;
-const pair = k => k.split('+').map(e => SPELLS[e].name).join(' + ');
+const pair = k => k.split('+').map(splitName).join(' + ');
 const power = (key, dmg) => Math.round(dmg * G.power * sway(key));
 const showPaused = () => {
   $('stats').innerHTML = [['Health', `${Math.ceil(G.hp)} / ${G.maxHp}`], ['Health regen', +G.regen.toFixed(2) + ' a second'], ['Damage reduction', pct(1 - G.armor)], ['Spell damage', pct(G.power)],
     ['Critical chance', pct(G.crit)], ['Critical damage', pct(G.critx)], ['Attack speed', pct(1 / G.haste)], ['Spell size', pct(G.area)], ['Movement speed', pct(G.speed / 155)], ['Pickup range', pct(G.reach / 95)], ['Exp gained', pct(G.learning)]]
     .map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
   const list = (id, keys, f, none) => { $(id).innerHTML = keys.length ? keys.map(f).join('') : none; };
-  list('mySpells', Object.keys(G.spells), k => { const v = G.spells[k]; return line(k, SPELLS[k].color, `${SPELLS[k].name}, level ${v.level}`, `${power(k, v.dmg)} damage${v.cd ? `, every ${(v.cd * G.haste).toFixed(1)} s` : ''}. ${v.level === MAX ? (cursed('mono') ? 'Max level' : 'Ready to combine') : 'Next: ' + SPELLS[k].ups[v.level - 1][0].replace(/^[A-Z](?=[a-z])/, m => m.toLowerCase())}`); }, 'None right now');
-  list('myCombos', Object.keys(G.fus), k => line(k, '', `${FUSE[k].name}, level ${G.fus[k].level}`, `${power(k, G.fus[k].dmg)} damage. ${pair(k)}`), 'None yet. Get two spells to level 7.');
+  list('mySpells', Object.keys(G.spells), k => { const v = G.spells[k]; return line(k, SPELLS[k].color, `${v.split ? `${nameOf(k)} (${SPELLS[k].name.toLowerCase()})` : SPELLS[k].name}, level ${v.level}`, `${power(k, v.dmg)} damage${v.cd ? `, every ${(v.cd * G.haste).toFixed(1)} s` : ''}. ${v.level === MAX ? 'Max level. ' + (cursed('mono') ? 'No more combos this run' : partnerText(v.split)) : 'Next: ' + nextUp(k).replace(/^[A-Z](?=[a-z])/, m => m.toLowerCase())}`); }, 'None right now');
+  list('myCombos', Object.keys(G.fus), k => line(k, '', `${FUSE[k].name}, level ${G.fus[k].level}`, `${power(k, G.fus[k].dmg)} damage. ${pair(k)}`), 'None yet. Get two splits that combine to level 8.');
   list('myArts', G.arts, k => line(ARTS[k].icon, ARTS[k].color, ARTS[k].name, artText(k)), 'None yet. Bosses drop them and the shop sells them.');
   list('myCurses', G.curses, k => line(CURSES[k].icon, CURSE_RED, CURSES[k].name, curseLines(k)), 'None yet');
-  show('paused');
+  $('pausedTitle').textContent = `Paused, ${MAPS[G.map].name}`; show('paused');
 };
 let cameFrom = 'paused';
 const showList = which => {
   cameFrom = G.mode === 'paused' ? 'paused' : 'start';
   const row = (color, has, pic, name, text) => `<div style="--c:${color}" class="${has ? 'has' : ''}">${pic}<span><b>${name}</b>${text}</span></div>`;
   const [title, note, rows] = {
-    combos: ['All combos', 'Get two spells to level 7 and their combo is offered when you level up. The two spells become one for the rest of the run, so neither can be learned or combined again. That makes three combos at most.',
-      () => Object.keys(FUSE).map(k => row(FUSE[k].color, G.fus[k], icon(k), FUSE[k].name, `<small>${pair(k)}${G.fus[k] ? ', level ' + G.fus[k].level : cameFrom === 'paused' && (cursed('mono') || k.split('+').some(usedUp)) ? '. Not possible this run' : ''}</small><br>${FUSE[k].text}`))],
+    combos: ['All combos', 'Each combo needs two exact splits, both at level 8. It is then offered when you level up. The two become one for the rest of the run, so neither magic can be learned or combined again.',
+      () => Object.keys(FUSE).map(k => row(FUSE[k].color, G.fus[k], icon(k), FUSE[k].name, `<small>${pair(k)}${G.fus[k] ? ', level ' + G.fus[k].level : cameFrom === 'paused' && !canStill(k) ? '. Not possible this run' : ''}</small><br>${FUSE[k].text}`))],
+    splits: ['All splits', 'At level 5, each magic evolves into one of its two splits. You choose which, and it lasts for the rest of the run. Levels 6 to 8 make it stronger.',
+      () => KEYS.flatMap(k => Object.entries(SPLITS[k]).map(([v, o]) => row(SPELLS[k].color, G.spells[k]?.split === v, icon(k, SPELLS[k].color), o.name, `<small>${SPELLS[k].name}</small><br>${o.text}<em class="mates">${partnerText(v)}</em>`)))],
     artifacts: ['All artifacts', 'Each boss drops a chest with three artifacts and one curse, and you choose one card. The shop before each big boss sells artifacts for coins. You can hold one of each.',
       () => Object.keys(ARTS).map(k => row(ARTS[k].color, G.arts.includes(k), icon(ARTS[k].icon, ARTS[k].color), ARTS[k].name, ARTS[k].text))],
     curses: ['All curses', 'Every boss chest offers one curse beside its artifacts. A curse gives more than an artifact, but it costs you something, and it lasts for the whole run.',
@@ -1416,7 +2141,9 @@ const resume = () => { if (G.mode === 'paused') { G.mode = 'play'; show(null); }
 
 /* ---------- Controls ---------- */
 $('first').innerHTML = KEYS.map(k => card(k, k, SPELLS[k].color, SPELLS[k].name, '', SPELLS[k].start)).join('');
-$('first').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) begin(b.dataset.pick); });
+$('first').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) begin(b.dataset.pick, picked); });
+$('maps').addEventListener('click', e => { const b = e.target.closest('[data-map]'); if (b) { pickMap(b.dataset.map); $('maps').querySelector('[aria-checked=true]').focus(); } });
+$('next').addEventListener('click', () => { if (performance.now() - openedAt > 400) { pickMap(NEXT_MAP[G.map]); toStart(); } });
 $('picks').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) choose(b.dataset.pick); });
 $('goods').addEventListener('click', e => { const b = e.target.closest('[data-buy]'); if (b) buy(b.dataset.buy); });
 $('leave').addEventListener('click', () => { if (performance.now() - openedAt > 400) closeShop(); });
@@ -1446,12 +2173,21 @@ for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (s
 cv.addEventListener('contextmenu', e => e.preventDefault());
 
 /* ---------- Main loop ---------- */
-const advance = dt => { step(dt); if (G.mode === 'over') finish(); else if (G.mode === 'play' && !nextScreen()) { if (G.burst) burst(); if (shopDue()) openShop(); } };
+const advance = dt => { step(dt); if (G.mode === 'over') finish(); else if (G.mode === 'play' && !G.wonAt && !nextScreen()) { if (G.burst) burst(); if (shopDue()) openShop(); } };
+// If frames come slowly for a while, draw with fewer pixels. If that didn't make them faster, the pixels weren't the problem, so go back.
+const pace = { n: 0, sum: 0, before: 0, was: 0, stop: false };
+const keepUp = ms => {
+  if (pace.stop || ms > 250) return; pace.sum += ms; if (++pace.n < 90) return;
+  const avg = pace.sum / pace.n; pace.n = pace.sum = 0;
+  if (pace.before && avg > pace.before * .92) { sharp = pace.was; pace.stop = true; resize(); return; }
+  pace.before = 0; const now = Math.min(devicePixelRatio || 1, sharp);
+  if (avg > 21 && now > 1) { pace.before = avg; pace.was = sharp; sharp = Math.max(1, now * .75); resize(); }
+};
 let last = 0, debt = 0;
 const frame = now => {
   requestAnimationFrame(frame);
   if (G.mode === 'shop') tickShop(Math.min(.25, (now - last) / 1000)); // stops while the tab is hidden
-  debt = Math.min(debt + (now - last) / 1000, .07); last = now;
+  if (G.mode === 'play') keepUp(now - last); debt = Math.min(debt + (now - last) / 1000, .07); last = now;
   const run = G.mode === 'play' || (G.mode === 'demo' && !calm);
   if (!run) { debt = 0; if (G.mode !== 'demo') return; }
   while (debt >= 1 / 60 && (G.mode === 'play' || G.mode === 'demo')) {
@@ -1467,12 +2203,12 @@ const hot = window.claude?.hot;
 hot?.snapshot?.(() => {
   if (!['play', 'level', 'paused', 'shop'].includes(G.mode)) return {};
   const run = {};
-  for (const k of ['t', 'wt', 'wave', 'hp', 'maxHp', 'lvl', 'xp', 'need', 'base', 'over', 'winds', 'stats', 'arts', 'curses', 'feud', 'mono', 'borrowedAt', 'revived', 'kills', 'pending', 'chests', 'picks', 'dealt', 'coins', 'shops', 'bossN', 'bossAt', 'owed']) run[k] = G[k];
+  for (const k of ['t', 'wt', 'wave', 'hp', 'maxHp', 'lvl', 'xp', 'need', 'base', 'over', 'winds', 'stats', 'arts', 'curses', 'feud', 'mono', 'borrowedAt', 'revived', 'kills', 'pending', 'chests', 'picks', 'dealt', 'coins', 'shops', 'bossN', 'bossAt', 'owed', 'evolve', 'map', 'corrupt', 'wonAt']) run[k] = G[k];
   if (G.boss) { run.bossN--; run.bossAt = G.t + 3; } // the boss comes back at full health
   if (G.mode === 'shop') run.shops--;
   run.chests += G.gems.filter(g => g.chest && !g.skill).length; run.picks += G.gems.filter(g => g.skill).length;
   const levels = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.level]));
-  return { run, levels: levels(G.spells), combos: levels(G.fus) };
+  return { run, levels: levels(G.spells), combos: levels(G.fus), splits: Object.fromEntries(Object.entries(G.spells).map(([k, v]) => [k, v.split])) };
 });
 const boot = d => {
   resize(); toStart();
@@ -1482,15 +2218,16 @@ const boot = d => {
     if (d.run.bossN == null) { G.bossN = Math.floor(G.t / BOSS_EVERY); G.bossAt = BOSS_EVERY * (G.bossN + 1); G.shops = Math.floor(G.bossN / 2); } // runs from before the shop
     if (G.arts.includes('glass')) { G.arts = G.arts.filter(k => k !== 'glass'); G.curses.push('glass'); } // it used to be an artifact
     refresh();
-    for (const k in d.levels) if (SPELLS[k]) for (let i = 0; i < Math.min(MAX, d.levels[k]); i++) learn(k);
-    for (const k in d.combos) if (FUSE[k]) for (let i = 0; i < Math.min(FUSE_MAX, d.combos[k]); i++) fuse(k);
+    for (const k in d.levels) if (SPELLS[k]) for (let i = 0; i < Math.min(MAX, d.levels[k]); i++) learn(k, d.splits?.[k]);
+    for (const k in d.combos) if (FUSE[k]) for (let i = 0; i < Math.min(FUSE_MAX, d.combos[k]); i++) fuse(k); else G.pending += 7 + d.combos[k]; // a combo from the old list: trade it for level-ups
+    if (G.mono && !FUSE[G.mono]) { G.mono = null; G.curses = G.curses.filter(k => k !== 'mono'); }
     // runs from before fused magics were used up: trade those spells for level-ups
     for (const k of KEYS) if (G.spells[k] && usedUp(k)) { G.pending += G.spells[k].level; delete G.spells[k]; }
     G.hp = Math.min(hp, G.maxHp); G.mode = 'paused'; showOwned(); hud(); showPaused();
   }
   requestAnimationFrame(t => { last = t; frame(t); });
 };
-window.game = { get state() { return G; }, begin, advance, choose, draw, levelUp, options: () => options, unlock: () => { openedAt = -1e9; }, fuse, merge, learn, refresh, FUSE, ARTS, CURSES, takeCurse, openChest, openShop, closeShop, buy, price, tickShop };
+window.game = { MAPS, pickMap, SPLITS, near, get state() { return G; }, begin, advance, choose, draw, levelUp, options: () => options, unlock: () => { openedAt = -1e9; }, fuse, merge, learn, refresh, FUSE, ARTS, CURSES, takeCurse, openChest, openShop, closeShop, buy, price, tickShop };
 hot?.ready ? hot.ready(boot) : boot(hot?.data ?? {});
 }
 </script>
